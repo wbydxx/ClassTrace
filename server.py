@@ -56,6 +56,41 @@ GATEWAY_ENDPOINTS = {
     "pu_pocket": "/api/pu/pu-records",
     "hhu_oa": "/api/oa/notices",
 }
+# 公开只读模式：访客免登录只读（查看 / 查询 / 下载），仅数据管理员登录后可写。
+# 发布部署副本默认开启（并在构建时置为 True）；本地完整版默认关闭。
+# 可用 CLASSTRACE_PUBLIC_READONLY=1/0 或 CLASSTRACE_ACCESS_MODE=public/private 显式覆盖。
+_DEFAULT_PUBLIC_READONLY = True
+_ACCESS_MODE = str(os.environ.get("CLASSTRACE_ACCESS_MODE") or "").strip().lower()
+_PUBLIC_FLAG = str(os.environ.get("CLASSTRACE_PUBLIC_READONLY") or "").strip().lower()
+if _PUBLIC_FLAG in ("1", "true", "yes", "on") or _ACCESS_MODE in ("public", "public-readonly", "public_readonly", "readonly"):
+    PUBLIC_READONLY = True
+elif _PUBLIC_FLAG in ("0", "false", "no", "off") or _ACCESS_MODE in ("private", "full", "local"):
+    PUBLIC_READONLY = False
+else:
+    PUBLIC_READONLY = _DEFAULT_PUBLIC_READONLY
+OWNER_ACCOUNT = str(os.environ.get("CLASSTRACE_OWNER_ACCOUNT") or "admin").strip() or "admin"
+OWNER_PASSWORD = str(os.environ.get("CLASSTRACE_OWNER_PASSWORD") or "")
+OWNER_FILE = os.path.join(BASE, "deploy_owner.json")
+_OWNER_CFG = None
+
+
+def owner_login_credentials():
+    """数据管理员登录凭据：优先环境变量，其次部署目录内未入库的 deploy_owner.json。"""
+    global _OWNER_CFG
+    if _OWNER_CFG is None:
+        acct, pwd = OWNER_ACCOUNT, OWNER_PASSWORD
+        if not pwd and os.path.isfile(OWNER_FILE):
+            try:
+                with open(OWNER_FILE, "r", encoding="utf-8") as fh:
+                    d = json.load(fh) or {}
+                acct = str(d.get("account") or acct).strip() or acct
+                pwd = str(d.get("password") or "")
+            except Exception:
+                pass
+        _OWNER_CFG = (acct, pwd)
+    return _OWNER_CFG
+
+
 # 活动类型 → 资料文件挂接分类（策划书随活动归档进入资料文件模块对应类别）
 ACT_TYPE_DOC = {"主题团日": "团务材料", "主题班会": "活动材料", "志愿服务": "活动材料", "班级团建": "文艺素材",
                 "学科竞赛与学业互助": "学业资料", "参观实践": "活动材料", "文体赛事": "体育素材",
@@ -896,6 +931,14 @@ def migrate_db(conn):
 # 会话与权限
 # ----------------------------------------------------------------------------
 SESSIONS = {}
+OWNER_SESSIONS = set()
+
+
+def guest_member():
+    """公开只读模式下未登录访客使用的虚拟只读身份（不落库、无任何岗位权限）。"""
+    return {"id": 0, "student_no": "", "name": "访客", "gender": "", "political_status": "", "kind": "guest", "note": "",
+            "created_at": "", "codes": [], "assignments": [], "seats": {}, "is_committee": False, "is_president": False,
+            "is_supervisor": False, "post_label": "访客 · 只读浏览"}
 
 
 def member_full(conn, mid):
@@ -1209,6 +1252,30 @@ def api_login(ctx):
     password = data.get("password")
     if not account or password is None or str(password) == "":
         raise ApiError(422, "VALIDATION", "请输入账号与密码")
+    if PUBLIC_READONLY:
+        oa, op = owner_login_credentials()
+        acct = str(data.get("account") or data.get("name") or "").strip()
+        pwd = str(data.get("password") or "")
+        if not op:
+            raise ApiError(503, "OWNER_NOT_CONFIGURED", "站点已启用公开只读模式，尚未配置数据管理员密码，请联系站点维护者")
+        ok_a = secrets.compare_digest(acct.encode("utf-8"), oa.encode("utf-8"))
+        ok_p = secrets.compare_digest(pwd.encode("utf-8"), op.encode("utf-8"))
+        if not (ok_a and ok_p):
+            raise ApiError(401, "AUTH_FAILED", "访客无需登录即可只读浏览；仅数据管理员可登录管理")
+        r = conn.execute(
+            "SELECT m.* FROM members m JOIN assignments a ON a.member_id=m.id "
+            "WHERE a.code='president' AND a.ended_at IS NULL AND m.kind='student' ORDER BY m.id LIMIT 1").fetchone()
+        if not r:
+            r = conn.execute("SELECT * FROM members WHERE kind='student' ORDER BY id LIMIT 1").fetchone()
+        if not r:
+            raise ApiError(500, "NO_OWNER", "系统中没有可用的管理员成员")
+        token = secrets.token_urlsafe(32)
+        SESSIONS[token] = r["id"]
+        OWNER_SESSIONS.add(token)
+        ctx["set_cookie"] = f"ct_session={token}; Path=/; HttpOnly; SameSite=Lax"
+        full = member_full(conn, r["id"])
+        audit(conn, {"me": full}, "login", "member", r["id"])
+        return {"me": full, "owner": True, "public_mode": True}
     r = conn.execute(
         "SELECT * FROM members WHERE name=? OR (student_no<>'' AND student_no=?) ORDER BY CASE WHEN name=? THEN 0 ELSE 1 END, id LIMIT 1",
         (account, account, account),
@@ -1220,11 +1287,15 @@ def api_login(ctx):
     ctx["set_cookie"] = f"ct_session={token}; Path=/; HttpOnly; SameSite=Lax"
     full = member_full(conn, r["id"])
     audit(conn, {"me": full}, "login", "member", r["id"])
-    return {"me": full}
+    return {"me": full, "owner": False, "public_mode": False}
 
 
 @route("POST", r"/api/logout")
 def api_logout(ctx):
+    tok = ctx.get("session_token")
+    if tok:
+        SESSIONS.pop(tok, None)
+        OWNER_SESSIONS.discard(tok)
     ctx["clear_cookie"] = "ct_session=; Path=/; Max-Age=0"
     return {"ok": True}
 
@@ -1233,7 +1304,8 @@ def api_logout(ctx):
 def api_me(ctx):
     require(ctx)
     conn = ctx["conn"]
-    return {"me": ctx["me"], "term": term_info(conn)}
+    return {"me": ctx["me"], "term": term_info(conn), "public_mode": PUBLIC_READONLY,
+            "owner": bool(ctx.get("is_owner"))}
 
 
 @route("GET", r"/api/login-info")
@@ -1243,9 +1315,15 @@ def api_login_info(ctx):
     sups = []
     for r in conn.execute("SELECT m.id, m.name, a.code FROM members m LEFT JOIN assignments a ON a.member_id=m.id AND a.ended_at IS NULL WHERE m.kind='supervisor' ORDER BY m.id").fetchall():
         sups.append({"name": r["name"], "role": SUPERVISORS.get(r["code"], "督导")})
-    return {"class_name": s.get("class_name", ""), "college": s.get("college", ""),
-            "campus": s.get("campus", ""), "password_hint": MEMBER_DEFAULT_PASSWORD_HINT,
-            "student_count": len(students(conn)), "supervisors": sups}
+    out = {"class_name": s.get("class_name", ""), "college": s.get("college", ""),
+           "campus": s.get("campus", ""), "password_hint": MEMBER_DEFAULT_PASSWORD_HINT,
+           "student_count": len(students(conn)), "supervisors": sups,
+           "public_mode": PUBLIC_READONLY, "owner_login_only": PUBLIC_READONLY,
+           "owner_configured": bool(owner_login_credentials()[1])}
+    if PUBLIC_READONLY:
+        out["password_hint"] = ""
+        out["guest_ready"] = True
+    return out
 
 
 @route("GET", r"/api/meta")
@@ -1370,6 +1448,8 @@ def api_calendar(ctx):
 @route("POST", r"/api/me/password")
 def api_me_password(ctx):
     require(ctx)
+    if PUBLIC_READONLY:
+        raise ApiError(403, "FORBIDDEN", "公开部署模式下数据管理员密码由部署配置管理，不支持在页面修改")
     conn = ctx["conn"]
     me = ctx["me"]
     d = ctx["json"]
@@ -1481,6 +1561,8 @@ def api_todo_update(ctx):
 @route("GET", r"/api/workbench")
 def api_workbench(ctx):
     require(ctx)
+    if ctx["me"].get("kind") == "guest":
+        raise ApiError(403, "FORBIDDEN", "班委工作台仅班委与督导可见")
     conn = ctx["conn"]
     me = ctx["me"]
     codes = me["codes"]
@@ -5591,7 +5673,7 @@ def dispatch(method, path, query, data, cookie, handler):
     multipart = isinstance(data, dict) and "_form" in data
     ctx = {"conn": conn, "query": query, "json": (data or {}), "params": {}, "me": None, "handler": handler,
            "form": (data.get("_form") if multipart else None), "files": (data.get("_files") if multipart else {}) or {},
-           "set_cookie": None, "clear_cookie": None}
+           "set_cookie": None, "clear_cookie": None, "is_owner": False, "guest": False, "session_token": None}
     try:
         token = None
         if cookie:
@@ -5602,6 +5684,16 @@ def dispatch(method, path, query, data, cookie, handler):
                         token = v
         if token and token in SESSIONS:
             ctx["me"] = member_full(conn, SESSIONS[token])
+            ctx["session_token"] = token
+            ctx["is_owner"] = token in OWNER_SESSIONS
+        if PUBLIC_READONLY:
+            # 访客：所有 GET（查看 / 查询 / 下载）自动以只读访客身份放行；写操作仅数据管理员会话可执行
+            if method == "GET":
+                if ctx["me"] is None:
+                    ctx["me"] = guest_member()
+                    ctx["guest"] = True
+            elif path not in ("/api/login", "/api/logout") and not ctx.get("is_owner"):
+                raise ApiError(403, "READ_ONLY", "当前为公开只读浏览模式：可查看、查询与下载；上传、发布、修改等操作需数据管理员登录")
         for m, rx, fn in ROUTES:
             if m != method:
                 continue
@@ -5755,6 +5847,12 @@ def main():
     init_db(reset=reset)
     srv = Server((HOST, PORT), Handler)
     print(f"班迹 ClassTrace 本地版已启动： http://{HOST}:{PORT}")
+    if PUBLIC_READONLY:
+        oa, op = owner_login_credentials()
+        print("访问模式：公开只读（访客免登录查看 / 查询 / 下载；仅数据管理员可写）")
+        print(f"数据管理员账号：{oa}｜密码：{'已配置（来自环境变量或 deploy_owner.json）' if op else '未配置！请设置 CLASSTRACE_OWNER_PASSWORD'}")
+    else:
+        print("访问模式：完整模式（成员登录后按岗位权限操作）")
     try:
         import gateway
         gw = gateway.start_background()

@@ -1,7 +1,7 @@
 /* 班迹 ClassTrace · 本地可运行版 前端（原生 JS，无构建步骤） */
 'use strict';
 
-const S = { me: null, term: null, route: null, noticeTab: 'all', appealTab: 'mine', loginInfo: null, anonAppeal: null, qqSel: {}, docsCat: '', docsOwner: '', docsQ: '', docsAct: '', actType: '', linksCat: '', linksQ: '', calMonth: '', calSel: '', homePending: 0 };
+const S = { me: null, term: null, route: null, noticeTab: 'all', appealTab: 'mine', loginInfo: null, anonAppeal: null, qqSel: {}, docsCat: '', docsOwner: '', docsQ: '', docsAct: '', actType: '', linksCat: '', linksQ: '', calMonth: '', calSel: '', homePending: 0, publicMode: false };
 let MODAL_SUBMIT = null;
 
 const POS = { president: '班长', secretary: '团支书', academic: '学习委员', organizer: '组织委员', publicity: '宣传委员',
@@ -54,6 +54,7 @@ function avatar(name, cls) { return `<div class="avatar ${cls || ''}">${esc((nam
 function has(code) { return !!(S.me && (S.me.codes || []).includes(code)); }
 function isCommittee() { return !!(S.me && S.me.is_committee); }
 function isPresident() { return !!(S.me && S.me.is_president); }
+function isGuest() { return !!(S.me && S.me.kind === 'guest'); }
 function humanSize(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + 'MB' : Math.round(b / 1024) + 'KB'; }
 
 /* ---------------- icons & home helpers ---------------- */
@@ -147,6 +148,12 @@ function actBadge(a) {
 }
 
 async function api(path, opts = {}) {
+  const method = String(opts.method || 'GET').toUpperCase();
+  if (isGuest() && method !== 'GET' && !['/api/login', '/api/logout'].includes(path)) {
+    const err = new Error('当前为访客只读浏览：可查看、查询与下载；上传、发布或修改需数据管理员登录');
+    err.status = 403; err.code = 'READ_ONLY'; err.readOnly = true;
+    throw err;
+  }
   const init = { method: opts.method || 'GET', credentials: 'same-origin', headers: {} };
   if (opts.body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
   const res = await fetch(path, init);
@@ -163,6 +170,11 @@ async function api(path, opts = {}) {
 }
 
 async function uploadFD(path, fd, method = 'POST') {
+  if (isGuest()) {
+    const err = new Error('当前为访客只读浏览：可查看、查询与下载；上传、发布或修改需数据管理员登录');
+    err.status = 403; err.code = 'READ_ONLY'; err.readOnly = true;
+    throw err;
+  }
   const init = { method, credentials: 'same-origin', body: fd };
   const res = await fetch(path, init);
   let data = null;
@@ -218,8 +230,37 @@ async function copyText(text) {
 async function loadLoginInfo() {
   try { S.loginInfo = await api('/api/login-info', { silent: true }); } catch (e) { S.loginInfo = null; }
 }
-function loginHTML() {
+function loginHTML(ownerOnly) {
   const info = S.loginInfo || {};
+  if (info.public_mode || info.owner_login_only) {
+    return `<div class="login-wrap">
+    <div class="login-left">
+      <div class="login-logo"><div class="brand-mark" style="width:40px;height:40px;font-size:19px">迹</div><div><div class="bold" style="font-size:15px">班迹 ClassTrace</div><div class="tiny muted">班级工作台系统 · 数据管理员入口</div></div></div>
+      <h1 class="login-title">访客免登录，<br><span>只读查看与查询。</span></h1>
+      <p class="login-desc">${esc(info.class_name || '2026级软件工程2班')} 的公开站点已直接加载班级数据：打开分享网址即可浏览首页、通知、活动、资料、课表、相册与公示，并支持搜索、筛选与下载。</p>
+      <div class="login-facts">
+        <div><b>访客只读</b><span>无需账号或额外配置；查看、查询与下载不受影响。</span></div>
+        <div><b>数据保护</b><span>上传、发布、审核、编辑、删除与设置仅对数据管理员开放，其他访问者无法修改或覆盖数据。</span></div>
+        <div><b>管理员</b><span>使用部署时配置的数据管理员账号与密码登录，保留全部班级管理权限。</span></div>
+      </div>
+      <div class="row wrap" style="margin-top:6px"><a class="btn ghost" href="#/home">← 返回访客浏览</a></div>
+    </div>
+    <div class="login-right">
+      <div class="login-panel"><div class="card pad">
+        <h3>数据管理员登录</h3>
+        <div class="tiny muted">仅数据管理员可登录；其他访问者请直接返回公开页面只读浏览。</div>
+        <form data-form="login" class="login-form" style="margin-top:12px">
+          <label class="fld">管理员账号<input class="input" name="account" placeholder="请输入数据管理员账号" autocomplete="username" required></label>
+          <label class="fld">管理员密码<input class="input" type="password" name="password" placeholder="请输入数据管理员密码" autocomplete="current-password" required></label>
+          <button class="btn" type="submit" style="width:100%">登录管理</button>
+        </form>
+        ${info.owner_configured === false ? '<div class="banner warn" style="margin-top:12px"><span>站点尚未配置数据管理员密码，请在部署环境设置 CLASSTRACE_OWNER_PASSWORD 后重启。</span></div>' : ''}
+        <div class="banner info" style="margin-top:12px"><span>公开只读模式下，访客的所有写操作都会在服务端被拒绝；登录状态仅保存在当前浏览器的会话 Cookie 中。</span></div>
+        <div class="tiny muted" style="margin-top:8px">${esc(info.class_name || '')} · ${esc(info.college || '')}</div>
+      </div></div>
+    </div>
+  </div>`;
+  }
   const sups = (info.supervisors || []).map((s) => `<span class="pill accent row-pill">${esc(s.role)} · ${esc(s.name)}</span>`).join(' ');
   return `<div class="login-wrap">
     <div class="login-left">
@@ -252,39 +293,44 @@ function loginHTML() {
 
 /* ---------------- shell ---------------- */
 function shell(active, title, content) {
-  const me = S.me, t = S.term || {};
-  const items = [['home', '首页'], ['notices', '通知公告'], ['documents', '资料文件'], ['links', '网址导航'], ['albums', '群相册'], ['timetable', '班级课表'], ['schedule', '班级日程'], ['members', '成员与角色'], ['activities', '活动'], ['todos', '待办'], ['workbench', '班委工作台'], ['meetings', '会议与纪要'], ['appeals', '诉求与建议'], ['publicity', '公示']];
+  const me = S.me, t = S.term || {}, guest = isGuest();
+  let items = [['home', '首页'], ['notices', '通知公告'], ['documents', '资料文件'], ['links', '网址导航'], ['albums', '群相册'], ['timetable', '班级课表'], ['schedule', '班级日程'], ['members', '成员与角色'], ['activities', '活动'], ['todos', '待办'], ['workbench', '班委工作台'], ['meetings', '会议与纪要'], ['appeals', '诉求与建议'], ['publicity', '公示']];
+  if (guest) items = items.filter(([k]) => !['todos', 'workbench', 'appeals'].includes(k));
   if (me.is_committee || me.is_supervisor) items.push(['qq-album', 'QQ群相册导入'], ['oa-inbox', 'OA收件箱'], ['integrations', '对接平台']);
   if (me.is_president || me.is_supervisor) items.push(['admin', '管理设置']);
   const nav = items.map(([k, l]) => `<a href="#/${k}" class="${k === active ? 'on' : ''}">${icon(NAV_ICON[k] || 'home')}<span>${l}</span></a>`).join('');
   const qv = (S.route && S.route.name === 'search') ? (S.route.q.q || '') : '';
   const pend = S.homePending || 0;
-  const publishMenu = me.is_committee ? `<details class="pub-menu"><summary class="btn top-pub">${icon('plus')} 发布 ${icon('chevronDown', 'xs')}</summary>
+  const publishMenu = (!guest && me.is_committee) ? `<details class="pub-menu"><summary class="btn top-pub">${icon('plus')} 发布 ${icon('chevronDown', 'xs')}</summary>
         <div class="pub-pop">
           <a href="#/notice/new">${icon('notice')} 转载通知</a>
           <a href="#/activity/new">${icon('activities')} 发起活动</a>
           <a href="#/documents">${icon('docs')} 上传资料</a>
           <a href="#/appeals">${icon('appeals')} 提交诉求</a>
         </div></details>` : '';
+  const sideFoot = guest
+    ? `<div class="side-foot"><div class="who">${avatar('访')}<div class="grow"><div class="who-name">访客浏览</div><div class="who-post">公开只读 · 数据受保护</div></div></div>
+        <a class="btn ghost sm" href="#/login" style="width:100%;margin-top:8px">管理员登录</a></div>`
+    : `<div class="side-foot"><div class="who">${avatar(me.name)}
+        <div class="grow"><div class="who-name">${esc(me.name)}</div><div class="who-post">${esc(S.publicMode ? '数据管理员 · ' + (me.post_label || '') : (me.post_label || ''))}</div></div>
+        <button class="btn ghost sm" data-act="logout">退出</button></div>
+        ${S.publicMode ? '' : `<div class="row" style="margin-top:8px;gap:6px"><button class="btn ghost sm" data-act="changePwd" style="flex:1">修改密码</button></div>`}</div>`;
   return `<div class="shell">
     <aside class="side">
       <div class="brand"><div class="brand-mark">迹</div><div><div class="brand-name">班迹 ClassTrace</div><div class="brand-sub">${esc(t.class_name || '')}</div></div></div>
       <nav class="nav">${nav}</nav>
-      <div class="side-foot"><div class="who">${avatar(me.name)}
-        <div class="grow"><div class="who-name">${esc(me.name)}</div><div class="who-post">${esc(me.post_label || '')}</div></div>
-        <button class="btn ghost sm" data-act="logout">退出</button></div>
-        <div class="row" style="margin-top:8px;gap:6px"><button class="btn ghost sm" data-act="changePwd" style="flex:1">修改密码</button></div></div>
-    </aside>
+      ${sideFoot}</aside>
     <div class="main">
       <div class="topbar"><div class="top-title">${esc(title)}</div>
         <div class="top-right">
           <form data-form="search" class="top-search" role="search">${icon('search', 'sm')}<input name="q" value="${esc(qv)}" placeholder="搜索通知、活动、成果" autocomplete="off" aria-label="搜索"></form>
           ${publishMenu}
-          <a class="top-bell" href="#/todos" title="待办与提醒" aria-label="待办与提醒">${icon('bell')}${pend ? `<b>${pend > 99 ? '99+' : pend}</b>` : ''}</a>
-          <div class="top-user">${avatar(me.name)}<div class="top-user-txt"><b>${esc(me.name)}</b><span>${esc(me.post_label || '班级成员')}</span></div></div>
+          ${guest ? '' : `<a class="top-bell" href="#/todos" title="待办与提醒" aria-label="待办与提醒">${icon('bell')}${pend ? `<b>${pend > 99 ? '99+' : pend}</b>` : ''}</a>`}
+          <div class="top-user">${avatar(guest ? '访' : me.name)}<div class="top-user-txt"><b>${guest ? '访客浏览' : esc(me.name)}</b><span>${guest ? '公开只读 · 可直接查看' : esc(S.publicMode ? '数据管理员 · ' + (me.post_label || '') : (me.post_label || '班级成员'))}</span></div></div>
+          ${guest ? '<a class="btn ghost sm top-login" href="#/login">管理员登录</a>' : ''}
           <span class="term-chip">${esc(t.name || t.term_name || '')} · ${esc(t.label || '教学周 未设置')}</span>
         </div></div>
-      <div class="content">${content}</div>
+      <div class="content">${guest ? `<div class="guest-banner"><span class="gb-tag">访客只读</span><span class="gb-txt">无需登录即可查看、搜索、筛选与下载已公开的班级数据；上传、发布、审核、编辑与设置仅数据管理员登录后可用。</span><a class="gb-link" href="#/login">管理员登录 →</a></div>` : ''}${content}</div>
     </div></div>`;
 }
 
@@ -436,6 +482,23 @@ async function viewHome() {
   const tl = (d.timeline || []).map((x) => `<div class="tl-item"><div class="tl-date">${esc(x.date || '')} · ${esc(x.type)}</div><a class="li-title" href="${esc(x.link || '#/home')}">${esc(x.title)}</a></div>`).join('');
   const quickLinks = (linksRes.links || []).slice(0, 4).map((l) => `<a class="quick-link" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.title)}">${icon('globe')}<span class="grow ql-t">${esc(l.title)}</span><small>${esc(l.category)}</small></a>`).join('');
   const supTags = (mem.supervisors || []).map((x) => `<span class="hero-tag">${esc(x.role)} · ${esc(x.name)}</span>`).join('');
+  const todoCard = isGuest()
+    ? `<div class="hcard hcard-todo">
+          <div class="hcard-head">
+            <div class="hcard-title">${icon('search')}<span>访客只读浏览</span></div>
+            <a class="hcard-more" href="#/login">管理员登录 ${icon('chevronRight', 'xs')}</a>
+          </div>
+          <div class="ht-empty">${icon('docs')}<b>公开数据可直接查看与查询</b><span>通知、活动、资料、课表与公示均可浏览、搜索和下载；上传、发布、审核与设置仅数据管理员登录后可用。</span></div>
+        </div>`
+    : `<div class="hcard hcard-todo">
+          <div class="hcard-head">
+            <div class="hcard-title">${icon('todos')}<span>我的待办</span><em>${tItems.length}</em></div>
+            <a class="hcard-more" href="#/todos">全部 ${icon('chevronRight', 'xs')}</a>
+          </div>
+          ${todoHtml}
+          ${moreTodo}
+          <div class="ht-progress"><div class="row between"><span>完成进度</span><b>${doneCount} / ${totalCount}</b></div><div class="bar"><i style="width:${pct}%"></i></div></div>
+        </div>`;
   return `<div class="stack home-stack">
     <section class="hero-banner">
       ${HERO_ART}
@@ -495,15 +558,7 @@ async function viewHome() {
       </div>
 
       <div class="stack home-col">
-        <div class="hcard hcard-todo">
-          <div class="hcard-head">
-            <div class="hcard-title">${icon('todos')}<span>我的待办</span><em>${tItems.length}</em></div>
-            <a class="hcard-more" href="#/todos">全部 ${icon('chevronRight', 'xs')}</a>
-          </div>
-          ${todoHtml}
-          ${moreTodo}
-          <div class="ht-progress"><div class="row between"><span>完成进度</span><b>${doneCount} / ${totalCount}</b></div><div class="bar"><i style="width:${pct}%"></i></div></div>
-        </div>
+        ${todoCard}
 
         ${homeCalendarHtml(cal, S.calSel)}
 
@@ -564,8 +619,10 @@ async function viewNotices() {
   const archived = all.filter((n) => n.status === 'archived');
   const active = all.filter((n) => n.status !== 'archived');
   const tab = S.noticeTab;
+  const tabs = isGuest()
+    ? [['all', '全部', active.length], ['archived', '已归档', archived.length]]
+    : [['all', '全部', active.length], ['pending', '待我处理', minePending.length], ['owned', '我归口的', owned.length], ['archived', '已归档', archived.length]];
   const list = tab === 'pending' ? minePending : tab === 'owned' ? owned : tab === 'archived' ? archived : active;
-  const tabs = [['all', '全部', active.length], ['pending', '待我处理', minePending.length], ['owned', '我归口的', owned.length], ['archived', '已归档', archived.length]];
   return `<div class="page-head">
       <div><h2>通知</h2><p>转载入账 → 归口 → 回执（阅读 / 确认 / 材料 / 报名）→ 催办 → 汇总 → 归档。点击卡片查看详情与回执矩阵。</p></div>
       ${isCommittee() ? `<a class="btn" href="#/notice/new">＋ 转载通知</a>` : ''}
@@ -1312,6 +1369,7 @@ async function viewWorkbench(codeParam) {
 
 /* ---------------- views: todos ---------------- */
 async function viewTodos() {
+  if (isGuest()) return `<div class="page-head"><div><h2>我的待办</h2><p>访客只读模式不提供个人待办；登录数据管理员后可使用待办与提醒。</p></div></div><div class="empty">当前为访客只读浏览，无个人待办。</div>`;
   const d = await api('/api/todos');
   const auto = d.items.filter((i) => i.kind !== '个人');
   const group = (k) => auto.filter((i) => i.kind === k);
@@ -1376,7 +1434,9 @@ function appealRow(a) {
 async function viewAppeals() {
   const tab = S.appealTab;
   let list = [];
-  if (tab === 'mine') { const d = await api('/api/appeals?view=mine'); list = d.appeals; }
+  if (isGuest()) {
+    list = [];
+  } else if (tab === 'mine') { const d = await api('/api/appeals?view=mine'); list = d.appeals; }
   else if (tab === 'desk' && isPresident()) { const d = await api('/api/appeals?view=desk'); list = d.appeals; }
   else if (tab === 'handled') { const d = await api('/api/appeals?view=handled'); list = d.appeals; }
   else { const d = await api('/api/appeals?view=mine'); list = d.appeals; }
@@ -1390,10 +1450,10 @@ async function viewAppeals() {
       <form data-form="appealAnonMsg" data-code="${esc(anon.code)}" class="stack" style="gap:6px;margin-top:6px"><textarea class="input" name="content" rows="2" placeholder="补充说明…（以匿名同学身份发送）" required></textarea>
         <div class="row"><button class="btn sm" type="submit">发送补充</button>${['已反馈', '已受理', '待受理'].includes(anon.state) ? `<button class="btn ghost sm" type="button" data-act="anonClose" data-code="${esc(anon.code)}">关闭并评价</button>` : ''}</div></form>`}</div>` : '';
   return `<div class="page-head"><div><h2>诉求与建议</h2><p>实名或匿名提交；班长 24 小时内受理并分派，受理后 7 天未反馈自动提醒（超期提醒在本期以页面「办理期限」标注体现）。心理困扰、宿舍矛盾、违纪举报请走线下渠道，不进本系统。</p></div>
-      <button class="btn" data-act="newAppeal">＋ 提交诉求</button></div>
+      ${isGuest() ? '<span class="pill">访客只读 · 可凭回执码查询</span>' : '<button class="btn" data-act="newAppeal">＋ 提交诉求</button>'}</div>
   <div class="stack">
-    <div class="tabs">${tabs.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-act="appealTab" data-tab="${k}">${l}</button>`).join('')}</div>
-    ${list.map(appealRow).join('') || '<div class="empty">暂无诉求</div>'}
+    ${isGuest() ? '<div class="tiny muted">当前为访客只读浏览：不展示个人诉求与办理台，也不能提交新诉求；如持有匿名回执码可在下方查询。</div>' : `<div class="tabs">${tabs.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-act="appealTab" data-tab="${k}">${l}</button>`).join('')}</div>`}
+    ${isGuest() ? '' : (list.map(appealRow).join('') || '<div class="empty">暂无诉求</div>')}
     <div class="card pad"><div class="section-title">匿名诉求查询 <span class="sub">匿名提交后生成的 6 位回执码</span></div>
       <form data-form="appealLookup" class="row wrap"><input class="input" name="code" placeholder="输入回执码，如 A1B2C3" style="max-width:220px;text-transform:uppercase">
         <button class="btn ghost" type="submit">查询</button><span class="tiny muted">匿名诉求不记录身份、IP、UA，只凭回执码查看。</span></form>
@@ -1450,7 +1510,7 @@ async function viewPublicityDetail(id) {
   <div class="split">
     <div class="stack"><div class="card pad"><div class="pre">${esc(p.content)}</div></div>
       <div class="card pad"><div class="section-title">异议 <span class="sub">${p.objections.length} 条</span></div>${objs}
-        ${p.state === 'publicizing' ? `<hr class="sep"><form data-form="objection" data-id="${p.id}" class="stack" style="gap:6px"><textarea class="input" name="content" rows="3" placeholder="在公示期内提交异议（实名；仅班长、归口与你自己可见）" required></textarea><div class="row"><button class="btn sm" type="submit">提交异议</button></div></form>` : '<div class="tiny muted" style="margin-top:8px">公示期已结束，不再接收异议。</div>'}</div>
+        ${isGuest() ? '<div class="tiny muted" style="margin-top:8px">访客只读模式：公示内容可查看；异议提交仅对班级成员开放。</div>' : (p.state === 'publicizing' ? `<hr class="sep"><form data-form="objection" data-id="${p.id}" class="stack" style="gap:6px"><textarea class="input" name="content" rows="3" placeholder="在公示期内提交异议（实名；仅班长、归口与你自己可见）" required></textarea><div class="row"><button class="btn sm" type="submit">提交异议</button></div></form>` : '<div class="tiny muted" style="margin-top:8px">公示期已结束，不再接收异议。</div>')}</div>
     </div>
     <div class="stack"><div class="card pad"><div class="section-title">说明</div><div class="tiny muted">推优结果以 2026-10-28 推优大会纪要为准（16 名候选人、名额 4、有效票 24 张；策划书中的「22 名候选人、每人 6 票」仅作计划口径，不作为结果）。公示期满无异议后报学院团委备案。票决材料（选票、计票单）封存，不上传系统。</div></div></div>
   </div>`;
@@ -1733,7 +1793,7 @@ async function doDecideExport(id, approve) {
 
 const ACTIONS = {
   closeModal() { closeModal(); },
-  async logout() { try { await api('/api/logout', { method: 'POST' }); } catch (e) {} S.me = null; S.term = null; closeModal(); await loadLoginInfo(); render(); },
+  async logout() { try { await api('/api/logout', { method: 'POST' }); } catch (e) {} S.me = null; S.term = null; closeModal(); if (S.publicMode) { location.hash = '#/home'; location.reload(); return; } await loadLoginInfo(); render(); },
   copyEl(el) { const t = document.getElementById(el.dataset.target); if (t) copyText(t.value); },
   noticeTab(el) { S.noticeTab = el.dataset.tab; render(); },
   appealTab(el) { S.appealTab = el.dataset.tab; render(); },
@@ -1986,7 +2046,7 @@ const ACTIONS = {
   linkOpen(el) {
     const id = el.dataset.id, url = el.dataset.url || '';
     if (url) window.open(url, '_blank', 'noopener');
-    api('/api/links/' + id + '/click', { method: 'POST', body: {} }).catch(() => {});
+    if (!isGuest()) api('/api/links/' + id + '/click', { method: 'POST', body: {} }).catch(() => {});
   },
   linkNew() {
     const d = S._links || {};
@@ -2254,11 +2314,12 @@ const FORMS = {
     if (!account || !password) return toast('请输入账号与密码', false);
     try {
       const r = await api('/api/login', { method: 'POST', body: { account, password } });
-      S.me = r.me;
+      S.me = r.me; S.publicMode = !!r.public_mode;
       const m = await api('/api/me');
-      S.term = m.term; S.me = m.me;
+      S.term = m.term; S.me = m.me; S.publicMode = !!m.public_mode;
       toast('登录成功，欢迎 ' + S.me.name);
-      if (location.hash && location.hash !== '#/home' && location.hash !== '#/') location.hash = '#/home';
+      if (location.hash && location.hash.startsWith('#/login')) location.hash = '#/home';
+      else if (location.hash && location.hash !== '#/home' && location.hash !== '#/') location.hash = '#/home';
       await render();
     } catch (e) { toast(e.message, false); }
   },
@@ -2442,6 +2503,13 @@ function parseHash() {
 async function render() {
   const r = parseHash(); S.route = r;
   const app = $('#app');
+  if (r.name === 'login') {
+    if (S.me && !isGuest()) { location.hash = '#/home'; return; }
+    if (!S.loginInfo) await loadLoginInfo();
+    app.innerHTML = loginHTML(true);
+    window.scrollTo(0, 0);
+    return;
+  }
   if (!S.me) { if (!S.loginInfo) await loadLoginInfo(); app.innerHTML = loginHTML(); return; }
   let active = r.name, title = '首页', body = '';
   try {
@@ -2525,7 +2593,7 @@ window.addEventListener('hashchange', () => { closeModal(); render(); });
 
 /* ---------------- boot ---------------- */
 (async function boot() {
-  try { const m = await api('/api/me', { silent: true }); S.me = m.me; S.term = m.term; }
+  try { const m = await api('/api/me', { silent: true }); S.me = m.me; S.term = m.term; S.publicMode = !!m.public_mode; }
   catch (e) { S.me = null; S.loginInfo = null; await loadLoginInfo(); }
   render();
 })();

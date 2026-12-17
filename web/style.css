@@ -576,3 +576,15 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
   .top-user{display:none}
   .hcard{padding:14px 14px}
 }
+
+/* ---------- 公开只读（访客）模式 ---------- */
+.guest-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 14px;padding:10px 14px;border-radius:12px;border:1px solid #ddd5ff;background:linear-gradient(90deg,#f3efff 0%,#fbf9ff 70%);font-size:12.5px;color:#4a4466;line-height:1.55}
+.guest-banner .gb-tag{flex:0 0 auto;font-weight:800;font-size:11px;letter-spacing:.4px;color:#fff;background:linear-gradient(135deg,#6952ed,#5842d6);padding:3px 10px;border-radius:999px;box-shadow:0 4px 10px -4px rgba(105,82,237,.55)}
+.guest-banner .gb-txt{flex:1 1 260px;min-width:0}
+.guest-banner .gb-link{flex:0 0 auto;font-weight:700;color:var(--accent-2);white-space:nowrap;padding:4px 10px;border-radius:8px;background:#fff;border:1px solid #ded6ff;transition:.15s}
+.guest-banner .gb-link:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.top-login{flex:0 0 auto;white-space:nowrap}
+@media (max-width: 720px){
+  .top-login{padding:4px 9px;font-size:11.5px}
+  .guest-banner{padding:9px 12px;font-size:12px}
+}

@@ -3,9 +3,10 @@
 班迹 ClassTrace 是一个面向高校班集体的班级事务与协作平台：把班级成员与岗位、通知回执、资料归档、活动全流程、群相册、课表日程、会议纪要、诉求公示、班委工作台和外部平台数据同步集中在一个网页系统中。后端为**单文件 Python 标准库 HTTP 服务 + SQLite**，前端为**原生 JavaScript 单页应用**，无需前端构建工具与数据库服务，开箱即可运行与部署。
 
 - 仓库：<https://github.com/wbydxx/ClassTrace>
-- **公开演示地址：<https://classtrace.app.workbuddy.host/?sharecode=SKHLSYMXKU>**
-- 演示账号（脱敏示例数据）：学生 `2688020219` / 密码 `020219`（班长）；督导账号 `李老师`、`周老师`、`陈明学长`、`林悦学姐`，密码均为 `hhu@2026`
-- 说明：公开仓库与公开演示环境使用**脱敏示例数据**（虚拟姓名与占位附件/照片，条数与结构与真实系统一致）；真实班级名单、学号、策划书原件和活动照片仅保存在本地实例，不随仓库发布。
+- **公开访问地址（分享链接）：<https://classtrace.app.workbuddy.host/?sharecode=SKHLSYMXKU>**
+- 访问方式：其他访问者打开分享链接即可**免登录只读浏览**（查看首页、通知、活动、资料、课表、相册、公示，支持搜索、筛选与下载），无需安装本地环境或额外配置；上传、发布、审核、编辑、删除、设置等写操作在服务端统一拦截，仅数据管理员登录后可用。
+- 数据管理员入口：页面「管理员登录」（`#/login`），使用部署时配置的 `CLASSTRACE_OWNER_ACCOUNT`（默认 `admin`）与 `CLASSTRACE_OWNER_PASSWORD` 登录，保留班长 / 管理员全部数据管理权限；公开只读模式下其他成员 / 演示账号不能登录或修改数据。
+- 说明：公开仓库与公开部署环境使用**脱敏示例数据**（虚拟姓名与占位附件/照片，条数与结构与真实系统一致）；真实班级名单、学号、策划书原件和活动照片仅保存在本地实例，不随仓库发布。公开部署的数据由 `seed/` 首次初始化并持久化在服务端数据目录，管理员修改后其他访问者刷新即可看到最新数据。
 
 ## 功能概览
 
@@ -76,8 +77,12 @@ python -m venv .venv
 pip install -r requirements.txt
 
 # 2) 启动服务（首次启动自动建库、写入脱敏示例种子数据并复制 seed/ 到 data/）
-python server.py
+# 发布副本默认公开只读模式：访客免登录只读，数据管理员凭部署配置登录管理
+CLASSTRACE_OWNER_PASSWORD='换成足够长的随机密码' python server.py
 # 打开 http://127.0.0.1:8765
+
+# 如需完整成员账号登录模式（学生 / 督导按岗位权限操作）：
+CLASSTRACE_PUBLIC_READONLY=0 python server.py
 
 # 3) 可选：单独启动本机 HTTP 中转接口网关（server.py 已自动启动，端口被占用时自动复用）
 python gateway.py
@@ -85,6 +90,8 @@ python gateway.py
 # 4) 重置为初始示例数据（会清空数据库与上传文件，请谨慎）
 python server.py --reset
 ```
+
+> 说明：本仓库发布副本的 `server.py` 默认启用**公开只读模式**（`CLASSTRACE_PUBLIC_READONLY=1`）：访客打开首页即可免登录查看、搜索与下载，所有写操作需数据管理员登录；若用于本地完整成员协作，请设置 `CLASSTRACE_PUBLIC_READONLY=0` 或 `CLASSTRACE_ACCESS_MODE=private`。
 
 语法 / 构建校验（提交前执行）：
 
@@ -99,7 +106,11 @@ node --check web/app.js tools/cdp_check.mjs tools/ui_readonly_check.mjs
 |---|---|---|
 | `PORT` | `8765` | HTTP 监听端口；设置该变量时自动绑定 `0.0.0.0`，否则默认 `127.0.0.1` |
 | `CLASSTRACE_HOST` | `127.0.0.1`（设置 `PORT` 时为 `0.0.0.0`） | 监听地址，可显式覆盖 |
-| `CLASSTRACE_DATA` | `./data` | 数据目录：SQLite 数据库、上传文件、导入与导出文件、网关数据 |
+| `CLASSTRACE_DATA` | `./data` | 数据目录：SQLite 数据库、上传文件、导入与导出文件、网关数据；需持久化时挂载持久磁盘 |
+| `CLASSTRACE_PUBLIC_READONLY` | 发布副本 `1` / 本地完整版 `0` | `1` 启用公开只读模式：访客免登录查看 / 查询 / 下载，仅数据管理员可写；`0` 为完整成员登录模式 |
+| `CLASSTRACE_ACCESS_MODE` | 无 | 可用 `public`（等同 `CLASSTRACE_PUBLIC_READONLY=1`）或 `private`（等同 `0`） |
+| `CLASSTRACE_OWNER_ACCOUNT` | `admin` | 公开只读模式的数据管理员账号 |
+| `CLASSTRACE_OWNER_PASSWORD` | 无（公开模式必须配置） | 公开只读模式的数据管理员密码；也可放在部署目录未入库的 `deploy_owner.json`（`{"account":"admin","password":"..."}`） |
 | `CLASSTRACE_GATEWAY_HOST` | `127.0.0.1` | 本机中转接口网关监听地址 |
 | `CLASSTRACE_GATEWAY_PORT` | `8770` | 本机中转接口网关端口 |
 | `CLASSTRACE_GATEWAY_TOKEN` | `classtrace-local-gateway-token` | 网关接口令牌（`Authorization: Bearer <token>` / `X-Gateway-Token` / `?token=`），**生产环境务必改为随机长令牌** |
@@ -122,9 +133,10 @@ node --check web/app.js tools/cdp_check.mjs tools/ui_readonly_check.mjs
 1. 推送仓库或上传项目目录到支持 Python HTTP 服务的平台（如 WorkBuddy 应用发布、Railway、Render 等）。
 2. 构建命令：`pip install -r requirements.txt`；启动命令：`python server.py`；端口读取平台注入的 `PORT`。
 3. 若平台不注入 `PORT`，请设置 `PORT=8765` 或 `CLASSTRACE_HOST=0.0.0.0`。
-4. 需要持久化数据时，将 `CLASSTRACE_DATA` 指向持久化磁盘目录。
+4. **公开只读与管理员配置**：发布副本默认 `CLASSTRACE_PUBLIC_READONLY=1`。请为数据管理员设置足够长的随机密码：在平台环境变量中配置 `CLASSTRACE_OWNER_PASSWORD`（可选 `CLASSTRACE_OWNER_ACCOUNT`，默认 `admin`），或提供未入库的 `deploy_owner.json`。访客无需任何账号；管理员通过首页「管理员登录」进入。
+5. 需要持久化数据时，将 `CLASSTRACE_DATA` 指向持久化磁盘目录；服务端 SQLite 与上传目录保存管理员修改，重启后仍可加载。
 
-公开演示环境即按此方式部署，地址：<https://classtrace.app.workbuddy.host/?sharecode=SKHLSYMXKU>。
+公开演示环境即按此方式部署，地址：<https://classtrace.app.workbuddy.host/?sharecode=SKHLSYMXKU>。该环境默认以公开只读模式运行：访客打开即只读查看与查询，数据管理员登录后可管理。
 
 ### 方式二：Docker
 
@@ -134,7 +146,7 @@ docker run -d --name classtrace -p 8765:8765 -v classtrace_data:/app/data classt
 # 访问 http://127.0.0.1:8765
 ```
 
-生产环境建议通过环境变量覆盖默认网关令牌：`-e CLASSTRACE_GATEWAY_TOKEN=<随机长令牌>`。
+生产环境建议通过环境变量覆盖默认网关令牌与数据管理员密码：`-e CLASSTRACE_GATEWAY_TOKEN=<随机长令牌> -e CLASSTRACE_OWNER_PASSWORD=<随机长密码>`。Docker 镜像中发布副本同样默认公开只读模式，完整成员模式请加 `-e CLASSTRACE_PUBLIC_READONLY=0`。
 
 ### 方式三：通用 PaaS / Procfile
 
@@ -157,8 +169,9 @@ CT_BASE=http://127.0.0.1:8765 node tools/ui_readonly_check.mjs
 
 验证结论（发布前实测）：
 
-- 脱敏发布版在隔离端口全新初始化数据后，`tools/api_smoke.py` **323 项通过、0 失败**；`tools/cdp_check.mjs` 全部路由无失败断言、无 JS 异常。
-- 公开演示环境：首页与登录接口返回 200，静态资源与接口均带分享会话可正常访问；登录后活动 37 项、资料 41 份（关联活动 40 份）、课表 23 条 + 4 条备注，四平台均测试「连通成功：HTTP 200」并已同步（QQ 7、OA 6、智慧团建 6、PU 6）。
+- 公开只读模式的访问控制实测：访客免登录即可读取首页看板、活动 37 项、资料 41 份（关联活动 40 份，可下载/预览）、课表 23 条 + 4 条备注、成员名录、会议、公示、日历与链接等只读数据；所有写接口（发布/上传/编辑/删除/同步等 13 类）未登录一律返回 `403 READ_ONLY`，敏感接口（工作台、管理、集成令牌、群相册原始数据、PU/智慧团建记录等）一律 403；成员、督导演示账号在公开模式下不能登录。
+- 数据管理员说明：数据管理员账号在公开模式下可登录并执行全部写操作（发布、编辑、上传、同步、配置等），`/api/me/password` 在公开模式下关闭；退出登录后恢复访客身份。隔离端口上以私有模式运行冒烟测试为 **323 项通过、0 失败**。
+- 页面自检（无头浏览器）：访客状态下 14 条路由均可正常渲染、无「加载失败/页面不存在」，无任何编辑/发布按钮，顶部显示「访客只读」横幅；管理员登录后进入完整班长界面（可发布、可上传），退出后回到访客首页；移动端 414px 横幅正常，全程 0 个 JS 错误。
 - 课表相关接口与页面不返回、不展示任何来源字段或文字。
 
 > 提示：冒烟测试会创建并清理测试数据，建议在独立数据目录或临时副本上执行，正式数据请先备份 `data/`。
@@ -168,11 +181,13 @@ CT_BASE=http://127.0.0.1:8765 node tools/ui_readonly_check.mjs
 - `.gitignore` 已排除 `data/`、SQLite 文件、上传文件、截图、日志、`__pycache__`、备份文件、虚拟环境以及 `.env` 等敏感/临时内容。
 - 仓库中的 `seed/` 为脱敏示例数据：成员姓名、学号、督导称呼均为虚拟值，活动策划书附件为占位 Word/PDF 文件，活动照片为程序生成的渐变占位图，不包含真实人物照片与真实策划书内容。
 - 页面保存的对接平台令牌只存于后端数据库，接口不回显；生产环境请通过 `CLASSTRACE_GATEWAY_TOKEN` 覆盖默认演示令牌。
-- 学生初始密码规则为学号后 6 位，督导初始密码为 `hhu@2026`；正式使用请提醒成员在「修改密码」中更换。
+- 本仓库为公开分享版本，默认以 **公开只读模式** 运行：任何获得链接的访客无需登录即可查看全部公开数据，但服务端会拒绝一切写操作，且隐藏成员/督导登录入口与初始密码提示，避免他人修改或覆盖数据。
+- 数据管理员账号仅通过环境变量 `CLASSTRACE_OWNER_ACCOUNT`（默认 `admin`）与 `CLASSTRACE_OWNER_PASSWORD` 配置，未配置密码时管理员登录返回 `503 OWNER_NOT_CONFIGURED`；请勿把真实密码写入仓库文件或提交到 Git。
+- 如需恢复完整的多成员登录模式（学生用学号后 6 位、督导用初始密码登录），启动时设置 `CLASSTRACE_PUBLIC_READONLY=0`，并将该实例置于可信的内网/本地环境，不要直接公开到互联网。
 
 ## 公开访问地址
 
 **<https://classtrace.app.workbuddy.host/?sharecode=SKHLSYMXKU>**
 
-- 学生演示账号：`2688020219` / `020219`（示例班长）
-- 督导演示账号：`李老师` / `周老师` / `陈明学长` / `林悦学姐`，密码 `hhu@2026`
+- 访问者：打开链接即可直接浏览，无需注册、登录或安装任何环境；首页顶部会显示「访客只读」提示条。
+- 数据管理员：点击右上角或侧栏的「管理员登录」，输入管理员账号与部署环境中配置的 `CLASSTRACE_OWNER_PASSWORD` 后即可发布通知、上传资料、维护活动与配置，退出后站点恢复只读状态。
