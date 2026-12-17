@@ -1,7 +1,7 @@
 /* 班迹 ClassTrace · 本地可运行版 前端（原生 JS，无构建步骤） */
 'use strict';
 
-const S = { me: null, term: null, route: null, noticeTab: 'all', appealTab: 'mine', loginInfo: null, anonAppeal: null, qqSel: {}, docsCat: '', docsOwner: '', docsQ: '', docsAct: '', actType: '', linksCat: '', linksQ: '', calMonth: '', calSel: '', homePending: 0, publicMode: false };
+const S = { me: null, term: null, route: null, noticeTab: 'all', appealTab: 'mine', loginInfo: null, anonAppeal: null, qqSel: {}, docsCat: '', docsOwner: '', docsQ: '', docsAct: '', actType: '', linksCat: '', linksQ: '', calMonth: '', calSel: '', homePending: 0, publicMode: false, gateRequired: false, gateOk: true, loginScope: 'all' };
 let MODAL_SUBMIT = null;
 
 const POS = { president: '班长', secretary: '团支书', academic: '学习委员', organizer: '组织委员', publicity: '宣传委员',
@@ -163,7 +163,10 @@ async function api(path, opts = {}) {
   if (!res.ok) {
     const err = new Error((data && data.message) || ('请求失败（' + res.status + '）'));
     err.status = res.status; err.code = data && data.code;
-    if (res.status === 401 && !opts.silent) { S.me = null; await loadLoginInfo(); render(); }
+    if (res.status === 401 && err.code === 'GATE_REQUIRED') {
+      S.gateOk = false; S.gateRequired = true; S.me = null;
+      await loadLoginInfo(); render();
+    } else if (res.status === 401 && !opts.silent) { S.me = null; await loadLoginInfo(); render(); }
     throw err;
   }
   return data;
@@ -183,7 +186,9 @@ async function uploadFD(path, fd, method = 'POST') {
   if (!res.ok) {
     const err = new Error((data && data.message) || ('上传失败（' + res.status + '）'));
     err.status = res.status; err.code = data && data.code;
-    if (res.status === 401) { S.me = null; await loadLoginInfo(); render(); }
+    if (res.status === 401 && err.code === 'GATE_REQUIRED') {
+      S.gateOk = false; S.gateRequired = true; S.me = null; await loadLoginInfo(); render();
+    } else if (res.status === 401) { S.me = null; await loadLoginInfo(); render(); }
     throw err;
   }
   return data;
@@ -228,7 +233,27 @@ async function copyText(text) {
 
 /* ---------------- login ---------------- */
 async function loadLoginInfo() {
-  try { S.loginInfo = await api('/api/login-info', { silent: true }); } catch (e) { S.loginInfo = null; }
+  try {
+    const info = await api('/api/login-info', { silent: true });
+    S.loginInfo = info;
+    S.gateRequired = !!info.gate_required;
+    S.gateOk = info.gate_ok !== false;
+    S.loginScope = info.login_scope || 'all';
+  } catch (e) { S.loginInfo = null; }
+}
+function gateHTML() {
+  return `<div class="gate-wrap">
+    <div class="gate-card">
+      <div class="gate-brand"><div class="brand-mark" style="width:44px;height:44px;font-size:20px">迹</div><div><div class="bold" style="font-size:16px">班迹 ClassTrace</div><div class="tiny muted">班级工作台 · 内部访问</div></div></div>
+      <h2>访问验证</h2>
+      <p class="tiny muted" style="line-height:1.75">本站仅对班级班委与老师开放，且需要访问口令与本人账号双重验证。请输入班长分享的访问口令后继续。</p>
+      <form data-form="gate" class="login-form" style="margin-top:16px">
+        <label class="fld">访问口令<input class="input" type="password" name="code" placeholder="请输入访问口令" autocomplete="off" required></label>
+        <button class="btn" type="submit" style="width:100%">验证并进入</button>
+      </form>
+      <div class="tiny muted" style="margin-top:14px">访问口令仅发给班委与老师，请勿转发给无关人员；如遗失请向班长索取。</div>
+    </div>
+  </div>`;
 }
 function loginHTML(ownerOnly) {
   const info = S.loginInfo || {};
@@ -268,8 +293,8 @@ function loginHTML(ownerOnly) {
       <h1 class="login-title">把班级的事，<br><span>做完、留痕、找得到。</span></h1>
       <p class="login-desc">面向 ${esc(info.class_name || '2026级软件工程2班')}：成员与岗位、按职责上传资料文件、通知公告、群相册与常用网址统一管理。</p>
       <div class="login-facts">
-        <div><b>班级规模</b><span>${esc(info.student_count || 27)} 名同学 · 10 个班委岗位 · 均为团员</span></div>
-        <div><b>老师与助学导师</b><span class="row wrap" style="margin-top:4px">${sups || '辅导员李老师、班导师周老师、助学导师陈明学长 / 林悦学姐'}</span></div>
+        <div><b>班级规模</b><span>${esc(info.student_count || '—')} 名同学 · 班委分工明确 · 班团事务留痕</span></div>
+        <div><b>老师与助学导师</b><span class="row wrap" style="margin-top:4px">${sups || '辅导员、班导师与助学导师'}</span></div>
         <div><b>真实数据持久化</b><span>成员、岗位、资料文件、相册、网址等保存至服务器 SQLite 与上传目录，重启不丢失。</span></div>
       </div>
     </div>
@@ -277,13 +302,13 @@ function loginHTML(ownerOnly) {
       <div class="login-panel">
         <div class="card pad">
           <h3>账号登录</h3>
-          <div class="tiny muted">学生可用姓名或学号登录；老师 / 助学导师用姓名登录。登录后可修改密码。</div>
+          <div class="tiny muted">${info.login_scope === 'committee' ? '仅班委与老师可登录：请使用本人姓名或学号登录，登录后可修改密码。' : '学生可用姓名或学号登录；老师 / 助学导师用姓名登录。登录后可修改密码。'}</div>
           <form data-form="login" class="login-form" style="margin-top:12px">
-            <label class="fld">账号（姓名或学号）<input class="input" name="account" placeholder="如：戚文昊 或 2688020219" autocomplete="username" required></label>
+            <label class="fld">账号（姓名或学号）<input class="input" name="account" placeholder="请输入姓名或学号" autocomplete="username" required></label>
             <label class="fld">密码<input class="input" type="password" name="password" placeholder="请输入密码" autocomplete="current-password" required></label>
             <button class="btn" type="submit" style="width:100%">登录</button>
           </form>
-          <div class="banner info" style="margin-top:12px"><span>${esc(info.password_hint || '学生初始密码为学号后 6 位；老师 / 助学导师初始密码为 hhu@2026')}。首次登录后可在左下角「修改密码」中更改。</span></div>
+          <div class="banner info" style="margin-top:12px"><span>${esc(info.password_hint || '班委请使用本人姓名或学号登录，初始密码为学号后 6 位；老师 / 助学导师初始密码为 hhu@2026')}。首次登录后可在左下角「修改密码」中更改。</span></div>
           <div class="tiny muted" style="margin-top:8px">数据保存在服务器本机：${esc(info.class_name || '')} · ${esc(info.college || '河海大学计算机与软件学院')}</div>
         </div>
       </div>
@@ -1072,9 +1097,9 @@ async function viewMembers() {
   <div class="stack">
     <div class="row wrap"><span class="muted small">老师 / 助学导师：</span>${sups || '—'}</div>
     <div class="grid g2">${cards}</div>
-    <div class="card pad"><div class="section-title">全班名册 <span class="sub">${d.members.length} 人 · 全部为团员 · 依据教务学生信息截图（已排除 261 号顾行舟）</span></div>
+    <div class="card pad"><div class="section-title">全班名册 <span class="sub">${d.members.length} 人 · 均为团员 · 学号、性别与名单来源见下方说明</span></div>
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>姓名</th><th>岗位 / 身份</th><th>政治面貌</th><th>学号</th><th>性别</th></tr></thead><tbody>${roster}</tbody></table></div>
-      <div class="tiny muted" style="margin-top:8px">名单来源：教务系统学生信息截图（序号 250–277，共 28 人），按要求排除 261 号顾行舟（学号 2688020213）后共 27 人；学号、性别取自名单，政治面貌按班级基础信息统一为「团员」。</div></div>
+      <div class="tiny muted" style="margin-top:8px">名单来源：${esc(d.roster_source || '名单来源于教务系统学生信息导出。')}</div></div>
   </div>`;
 }
 
@@ -1537,6 +1562,9 @@ async function viewAdmin() {
       <div class="tiny muted" style="margin-top:6px">${esc(pos.duty)}</div>
       <div class="tiny muted" style="margin-top:4px"><b>边界：</b>${esc(pos.boundary)}</div></div>`;
   }).join('');
+  const rosterNote = d.roster_source || `名单共 ${d.members.length} 人，均为团员。`;
+  const ttStat = d.tt_stats || { entries: '—', notes: '—' };
+  const supLine = d.supervisors.map((x) => x.name).join('、') || '—';
   const logs = d.audit.map((l) => `<tr><td class="tiny">${fmt(l.at, true)}</td><td class="tiny">${esc(l.actor_name || '系统')}</td><td class="tiny">${esc(l.action)}</td><td class="tiny">${esc(l.object_type)} ${esc(l.object_id || '')}</td><td class="tiny muted">${esc(l.detail || '')}</td></tr>`).join('');
   const profileForm = can ? `<form data-form="profileForm" class="form-grid" style="align-items:end">
       <label class="fld">班级名称<input class="input" name="class_name" value="${esc(t.class_name || '')}" required></label>
@@ -1576,7 +1604,7 @@ async function viewAdmin() {
       <div><div class="tiny muted mb">通知分类 → 默认归口</div>${(t.categories || []).map((c) => `<div class="list-item"><div class="grow"><span class="small">${esc(c.name)}</span></div><span class="pill row-pill">${esc(POS[c.owner] || c.owner)}</span></div>`).join('')}</div></div></div>
     <div class="card pad"><div class="section-title">审计日志 <span class="sub">最近 60 条（登录、发布、审核、上传、删除等）</span></div>
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>说明</th></tr></thead><tbody>${logs}</tbody></table></div></div>
-    <div class="card pad"><div class="section-title">数据来源说明</div><div class="tiny muted">· 班级名单（27 人，学号 / 性别 / 姓名）：依据教务学生信息截图（序号 250–277），按要求排除 261 号顾行舟（2688020213）；全班均为团员。<br>· 辅导员李老师、班导师周老师、助学导师陈明学长与林悦学姐。<br>· 班级课表：2026-2027 学年第一学期，共 23 条课程条目 + 4 条备注；课表可在「班级课表」由学委 / 班长导入更新。<br>· 第一教学周周一默认 2026-09-07、总周数 20，由班长设置。</div></div>
+    <div class="card pad"><div class="section-title">数据来源说明</div><div class="tiny muted">· 班级名单（${d.members.length} 人，学号 / 性别 / 姓名）：${esc(rosterNote)}<br>· 老师与助学导师：${esc(supLine)}。<br>· 班级课表：${esc(d.term.name || '')}，共 ${esc(ttStat.entries)} 条课程条目 + ${esc(ttStat.notes)} 条备注；课表可在「班级课表」由学委 / 班长导入更新。<br>· 第一教学周周一默认 ${esc(d.term.first_monday || '—')}、总周数 ${esc(d.term.total_weeks || '—')}，由班长设置。</div></div>
   </div>`;
 }
 
@@ -2307,6 +2335,16 @@ const FORMS = {
     const h = '#/search?q=' + encodeURIComponent(q);
     if (location.hash === h) await render(); else location.hash = h;
   },
+  async gate(f) {
+    const code = String(new FormData(f).get('code') || '').trim();
+    if (!code) return toast('请输入访问口令', false);
+    try {
+      await api('/api/gate', { method: 'POST', body: { code }, silent: true });
+      toast('访问验证通过');
+      S.gateOk = true;
+      await bootSession();
+    } catch (e) { toast(e.message || '访问口令不正确', false); }
+  },
   async login(f) {
     const fd = new FormData(f);
     const account = String(fd.get('account') || '').trim();
@@ -2503,6 +2541,10 @@ function parseHash() {
 async function render() {
   const r = parseHash(); S.route = r;
   const app = $('#app');
+  if (!S.gateOk) {
+    if (!S.loginInfo) await loadLoginInfo();
+    if (!S.gateOk) { app.innerHTML = gateHTML(); window.scrollTo(0, 0); return; }
+  }
   if (r.name === 'login') {
     if (S.me && !isGuest()) { location.hash = '#/home'; return; }
     if (!S.loginInfo) await loadLoginInfo();
@@ -2592,9 +2634,23 @@ document.addEventListener('submit', async (e) => {
 window.addEventListener('hashchange', () => { closeModal(); render(); });
 
 /* ---------------- boot ---------------- */
-(async function boot() {
+async function bootSession() {
+  await loadLoginInfo();
+  if (S.gateRequired && !S.gateOk) { S.me = null; render(); return; }
   try { const m = await api('/api/me', { silent: true }); S.me = m.me; S.term = m.term; S.publicMode = !!m.public_mode; }
-  catch (e) { S.me = null; S.loginInfo = null; await loadLoginInfo(); }
+  catch (e) { S.me = null; S.term = null; }
   render();
+}
+(async function boot() {
+  await loadLoginInfo();
+  try {
+    const u = new URL(location.href);
+    if (u.searchParams.has('gate')) {
+      u.searchParams.delete('gate');
+      history.replaceState({}, '', u.pathname + (u.search ? u.search : '') + u.hash);
+    }
+  } catch (e) {}
+  if (S.gateRequired && !S.gateOk) { S.me = null; render(); return; }
+  await bootSession();
 })();
 

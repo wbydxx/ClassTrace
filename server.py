@@ -17,6 +17,7 @@ import shutil
 import sqlite3
 import sys
 import traceback
+import time
 import uuid
 import zipfile
 from datetime import date, datetime, timedelta
@@ -60,14 +61,35 @@ GATEWAY_ENDPOINTS = {
 # 发布部署副本默认开启（并在构建时置为 True）；本地完整版默认关闭。
 # 可用 CLASSTRACE_PUBLIC_READONLY=1/0 或 CLASSTRACE_ACCESS_MODE=public/private 显式覆盖。
 _DEFAULT_PUBLIC_READONLY = True
-_ACCESS_MODE = str(os.environ.get("CLASSTRACE_ACCESS_MODE") or "").strip().lower()
-_PUBLIC_FLAG = str(os.environ.get("CLASSTRACE_PUBLIC_READONLY") or "").strip().lower()
+ACCESS_FILE = os.path.join(BASE, "deploy_access.json")
+
+
+def _load_access_file():
+    try:
+        if os.path.isfile(ACCESS_FILE):
+            with open(ACCESS_FILE, "r", encoding="utf-8") as fh:
+                d = json.load(fh) or {}
+            return d if isinstance(d, dict) else {}
+    except Exception:
+        pass
+    return {}
+
+
+_ACCESS_CFG = _load_access_file()
+_ENV_ACCESS_MODE = os.environ.get("CLASSTRACE_ACCESS_MODE")
+_ACCESS_MODE = str((_ENV_ACCESS_MODE if _ENV_ACCESS_MODE is not None else _ACCESS_CFG.get("access_mode", "")) or "").strip().lower()
+_ENV_PUBLIC_FLAG = os.environ.get("CLASSTRACE_PUBLIC_READONLY")
+_PUBLIC_FLAG = str((_ENV_PUBLIC_FLAG if _ENV_PUBLIC_FLAG is not None else _ACCESS_CFG.get("public_readonly", "")) if (_ENV_PUBLIC_FLAG is not None or _ACCESS_CFG.get("public_readonly", "") != "") else "").strip().lower()
 if _PUBLIC_FLAG in ("1", "true", "yes", "on") or _ACCESS_MODE in ("public", "public-readonly", "public_readonly", "readonly"):
     PUBLIC_READONLY = True
 elif _PUBLIC_FLAG in ("0", "false", "no", "off") or _ACCESS_MODE in ("private", "full", "local"):
     PUBLIC_READONLY = False
 else:
     PUBLIC_READONLY = _DEFAULT_PUBLIC_READONLY
+_ENV_ACCESS_CODE = os.environ.get("CLASSTRACE_ACCESS_CODE")
+ACCESS_CODE = str((_ENV_ACCESS_CODE if _ENV_ACCESS_CODE is not None else _ACCESS_CFG.get("access_code", "")) or "").strip()
+_ENV_LOGIN_SCOPE = os.environ.get("CLASSTRACE_LOGIN_SCOPE")
+LOGIN_SCOPE = str((_ENV_LOGIN_SCOPE if _ENV_LOGIN_SCOPE is not None else _ACCESS_CFG.get("login_scope", "all")) or "all").strip().lower()
 OWNER_ACCOUNT = str(os.environ.get("CLASSTRACE_OWNER_ACCOUNT") or "admin").strip() or "admin"
 OWNER_PASSWORD = str(os.environ.get("CLASSTRACE_OWNER_PASSWORD") or "")
 OWNER_FILE = os.path.join(BASE, "deploy_owner.json")
@@ -467,8 +489,9 @@ def connect():
 
 
 def copy_seed_data():
-    """首次启动时把随仓库分发的脱敏示例数据（seed/imports、seed/gateway）复制到数据目录（不覆盖已有文件）。"""
-    if not os.path.isdir(SEED_DIR):
+    """首次启动时把随仓库分发的示例数据（seed/imports、seed/gateway）复制到数据目录（不覆盖已有文件）。
+    已有数据库（含真实数据部署）时不复制，避免混入示例文件。"""
+    if os.path.exists(DB_PATH) or not os.path.isdir(SEED_DIR):
         return
     for sub, dst_root in (("imports", IMPORTS_DIR), ("gateway", os.path.join(DATA_DIR, "gateway"))):
         src_root = os.path.join(SEED_DIR, sub)
@@ -932,6 +955,28 @@ def migrate_db(conn):
 # ----------------------------------------------------------------------------
 SESSIONS = {}
 OWNER_SESSIONS = set()
+GATE_SESSIONS = set()
+
+
+def gate_passed(cookie):
+    """访问口令门禁：设置 ACCESS_CODE 后，必须持有有效 ct_gate Cookie 才能调用接口。"""
+    if not ACCESS_CODE:
+        return True
+    if cookie:
+        for part in cookie.split(";"):
+            if "=" in part:
+                k, v = part.strip().split("=", 1)
+                if k == "ct_gate" and v in GATE_SESSIONS:
+                    return True
+    return False
+
+
+def _issue_gate_token():
+    if len(GATE_SESSIONS) > 5000:
+        GATE_SESSIONS.clear()
+    token = secrets.token_urlsafe(32)
+    GATE_SESSIONS.add(token)
+    return token
 
 
 def guest_member():
@@ -1244,6 +1289,19 @@ def qint(ctx, key, default=0):
 
 
 # ------------------------------- 认证 / 首页 --------------------------------
+@route("POST", r"/api/gate")
+def api_gate(ctx):
+    if not ACCESS_CODE:
+        return {"ok": True, "gate_ok": True}
+    code = str(ctx["json"].get("code") or "").strip()
+    if not code or not secrets.compare_digest(code.encode("utf-8"), ACCESS_CODE.encode("utf-8")):
+        time.sleep(0.35)
+        raise ApiError(401, "GATE_FAILED", "访问口令不正确，请向班长确认")
+    token = _issue_gate_token()
+    ctx["set_cookie"] = f"ct_gate={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000"
+    return {"ok": True, "gate_ok": True}
+
+
 @route("POST", r"/api/login")
 def api_login(ctx):
     conn = ctx["conn"]
@@ -1276,16 +1334,36 @@ def api_login(ctx):
         full = member_full(conn, r["id"])
         audit(conn, {"me": full}, "login", "member", r["id"])
         return {"me": full, "owner": True, "public_mode": True}
+    # 完整 / 私有模式：数据管理员账号可直登（映射为班长身份并保留管理员权限）
+    oa, op = owner_login_credentials()
+    if op and account == oa and secrets.compare_digest(str(password).encode("utf-8"), op.encode("utf-8")):
+        r = conn.execute(
+            "SELECT m.* FROM members m JOIN assignments a ON a.member_id=m.id "
+            "WHERE a.code='president' AND a.ended_at IS NULL AND m.kind='student' ORDER BY m.id LIMIT 1").fetchone()
+        if not r:
+            r = conn.execute("SELECT * FROM members WHERE kind='student' ORDER BY id LIMIT 1").fetchone()
+        if not r:
+            raise ApiError(500, "NO_OWNER", "系统中没有可用的管理员成员")
+        token = secrets.token_urlsafe(32)
+        SESSIONS[token] = r["id"]
+        OWNER_SESSIONS.add(token)
+        ctx["set_cookie"] = f"ct_session={token}; Path=/; HttpOnly; SameSite=Lax"
+        full = member_full(conn, r["id"])
+        audit(conn, {"me": full}, "login", "member", r["id"])
+        return {"me": full, "owner": True, "public_mode": False}
     r = conn.execute(
         "SELECT * FROM members WHERE name=? OR (student_no<>'' AND student_no=?) ORDER BY CASE WHEN name=? THEN 0 ELSE 1 END, id LIMIT 1",
         (account, account, account),
     ).fetchone()
     if not r or not verify_password(str(password), r["password_salt"], r["password_hash"]):
-        raise ApiError(401, "AUTH_FAILED", "账号或密码错误（学生初始密码为学号后 6 位，老师 / 助学导师为 hhu@2026）")
+        time.sleep(0.2)
+        raise ApiError(401, "AUTH_FAILED", "账号或密码错误（班委初始密码为学号后 6 位，老师 / 助学导师为 hhu@2026）")
+    full = member_full(conn, r["id"])
+    if LOGIN_SCOPE == "committee" and r["kind"] == "student" and not full["is_committee"]:
+        raise ApiError(403, "FORBIDDEN", "本站仅对班委与老师开放，普通同学账号未开通访问")
     token = secrets.token_urlsafe(24)
     SESSIONS[token] = r["id"]
     ctx["set_cookie"] = f"ct_session={token}; Path=/; HttpOnly; SameSite=Lax"
-    full = member_full(conn, r["id"])
     audit(conn, {"me": full}, "login", "member", r["id"])
     return {"me": full, "owner": False, "public_mode": False}
 
@@ -1310,16 +1388,23 @@ def api_me(ctx):
 
 @route("GET", r"/api/login-info")
 def api_login_info(ctx):
+    gate_required = bool(ACCESS_CODE)
+    if gate_required and not gate_passed(ctx.get("cookie")):
+        # 未通过访问口令：不返回任何班级、成员或督导信息
+        return {"gate_required": True, "gate_ok": False, "public_mode": PUBLIC_READONLY,
+                "login_scope": LOGIN_SCOPE if not PUBLIC_READONLY else ""}
     conn = ctx["conn"]
     s = settings_dict(conn)
     sups = []
     for r in conn.execute("SELECT m.id, m.name, a.code FROM members m LEFT JOIN assignments a ON a.member_id=m.id AND a.ended_at IS NULL WHERE m.kind='supervisor' ORDER BY m.id").fetchall():
         sups.append({"name": r["name"], "role": SUPERVISORS.get(r["code"], "督导")})
+    hint = "班委请使用本人姓名或学号登录，初始密码为学号后 6 位；老师 / 助学导师初始密码为 hhu@2026" if LOGIN_SCOPE == "committee" else MEMBER_DEFAULT_PASSWORD_HINT
     out = {"class_name": s.get("class_name", ""), "college": s.get("college", ""),
-           "campus": s.get("campus", ""), "password_hint": MEMBER_DEFAULT_PASSWORD_HINT,
+           "campus": s.get("campus", ""), "password_hint": hint,
            "student_count": len(students(conn)), "supervisors": sups,
            "public_mode": PUBLIC_READONLY, "owner_login_only": PUBLIC_READONLY,
-           "owner_configured": bool(owner_login_credentials()[1])}
+           "owner_configured": bool(owner_login_credentials()[1]),
+           "gate_required": gate_required, "gate_ok": True, "login_scope": LOGIN_SCOPE}
     if PUBLIC_READONLY:
         out["password_hint"] = ""
         out["guest_ready"] = True
@@ -1486,7 +1571,7 @@ def api_members(ctx):
         a = conn.execute("SELECT code FROM assignments WHERE member_id=?", (r["id"],)).fetchone()
         supervisors.append({"id": r["id"], "name": r["name"], "role": SUPERVISORS.get(a["code"] if a else "", "督导"),
                             "note": r["note"] or "", "code": a["code"] if a else ""})
-    return {"members": out, "supervisors": supervisors}
+    return {"members": out, "supervisors": supervisors, "roster_source": settings_dict(conn).get("roster_source", "")}
 
 
 # ------------------------------- 待办 / 工作台 -------------------------------
@@ -3083,8 +3168,12 @@ def api_admin(ctx):
         "committee": len([m for m in members if m["codes"]]),
         "supervisors": len(supervisors),
     }
+    s = settings_dict(conn)
+    tt_stats = {"entries": conn.execute("SELECT COUNT(*) c FROM timetable_entries").fetchone()["c"],
+                "notes": conn.execute("SELECT COUNT(*) c FROM timetable_notes").fetchone()["c"]}
     return {"term": ti, "counts": counts, "audit": logs, "members": members, "supervisors": supervisors,
             "positions": positions, "can_edit": bool(me["is_president"]),
+            "roster_source": s.get("roster_source", ""), "tt_stats": tt_stats,
             "password_hint": MEMBER_DEFAULT_PASSWORD_HINT}
 
 
@@ -5673,8 +5762,11 @@ def dispatch(method, path, query, data, cookie, handler):
     multipart = isinstance(data, dict) and "_form" in data
     ctx = {"conn": conn, "query": query, "json": (data or {}), "params": {}, "me": None, "handler": handler,
            "form": (data.get("_form") if multipart else None), "files": (data.get("_files") if multipart else {}) or {},
-           "set_cookie": None, "clear_cookie": None, "is_owner": False, "guest": False, "session_token": None}
+           "set_cookie": None, "clear_cookie": None, "is_owner": False, "guest": False, "session_token": None,
+           "cookie": cookie or ""}
     try:
+        if ACCESS_CODE and path not in ("/api/gate", "/api/login-info", "/api/logout") and not gate_passed(cookie):
+            raise ApiError(401, "GATE_REQUIRED", "请输入班长分享的访问口令后再访问本站")
         token = None
         if cookie:
             for part in cookie.split(";"):
@@ -5804,8 +5896,13 @@ class Handler(BaseHTTPRequestHandler):
         ctype = {".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8",
                  ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png"}.get(ext) \
             or mimetypes.guess_type(fp)[0] or "application/octet-stream"
+        hdrs = {"Cache-Control": "no-store"}
+        gate_q = (query.get("gate", [""])[0] or "").strip()
+        if ACCESS_CODE and gate_q and path.lower().endswith("index.html") and \
+                secrets.compare_digest(gate_q.encode("utf-8"), ACCESS_CODE.encode("utf-8")):
+            hdrs["Set-Cookie"] = f"ct_gate={_issue_gate_token()}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000"
         with open(fp, "rb") as f:
-            self._send(Raw(f.read(), ctype, {"Cache-Control": "no-store"}))
+            self._send(Raw(f.read(), ctype, hdrs))
 
     def _send(self, raw):
         self.send_response(raw.status)
@@ -5852,7 +5949,12 @@ def main():
         print("访问模式：公开只读（访客免登录查看 / 查询 / 下载；仅数据管理员可写）")
         print(f"数据管理员账号：{oa}｜密码：{'已配置（来自环境变量或 deploy_owner.json）' if op else '未配置！请设置 CLASSTRACE_OWNER_PASSWORD'}")
     else:
-        print("访问模式：完整模式（成员登录后按岗位权限操作）")
+        scope_txt = "仅班委与老师可登录" if LOGIN_SCOPE == "committee" else "成员登录后按岗位权限操作"
+        print(f"访问模式：完整模式（{scope_txt}）")
+    if ACCESS_CODE:
+        print("访问口令门禁：已启用（来自环境变量或 deploy_access.json）")
+    else:
+        print("访问口令门禁：未启用（任何知道网址的人都能打开登录页）")
     try:
         import gateway
         gw = gateway.start_background()

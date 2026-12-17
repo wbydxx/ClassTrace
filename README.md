@@ -3,10 +3,11 @@
 班迹 ClassTrace 是一个面向高校班集体的班级事务与协作平台：把班级成员与岗位、通知回执、资料归档、活动全流程、群相册、课表日程、会议纪要、诉求公示、班委工作台和外部平台数据同步集中在一个网页系统中。后端为**单文件 Python 标准库 HTTP 服务 + SQLite**，前端为**原生 JavaScript 单页应用**，无需前端构建工具与数据库服务，开箱即可运行与部署。
 
 - 仓库：<https://github.com/wbydxx/ClassTrace>
-- **公开访问地址（分享链接）：<https://classtrace.app.workbuddy.host/?sharecode=SKHLSYMXKU>**
-- 访问方式：其他访问者打开分享链接即可**免登录只读浏览**（查看首页、通知、活动、资料、课表、相册、公示，支持搜索、筛选与下载），无需安装本地环境或额外配置；上传、发布、审核、编辑、删除、设置等写操作在服务端统一拦截，仅数据管理员登录后可用。
-- 数据管理员入口：页面「管理员登录」（`#/login`），使用部署时配置的 `CLASSTRACE_OWNER_ACCOUNT`（默认 `admin`）与 `CLASSTRACE_OWNER_PASSWORD` 登录，保留班长 / 管理员全部数据管理权限；公开只读模式下其他成员 / 演示账号不能登录或修改数据。
-- 说明：公开仓库与公开部署环境使用**脱敏示例数据**（虚拟姓名与占位附件/照片，条数与结构与真实系统一致）；真实班级名单、学号、策划书原件和活动照片仅保存在本地实例，不随仓库发布。公开部署的数据由 `seed/` 首次初始化并持久化在服务端数据目录，管理员修改后其他访问者刷新即可看到最新数据。
+- **线上访问地址：<https://classtrace.app.workbuddy.host/?sharecode=SKHLSYMXKU>**
+- 访问控制：本站为班级内部工作台，采用**访问口令 + 本人账号**双重验证。打开链接后先输入班长分享的访问口令，再使用班委本人姓名 / 学号登录（老师与助学导师同理）；普通同学账号与无关人员无法进入查看，任何数据接口在未通过口令或未登录时均返回 401。
+- 账号与初始密码：班委学生账号使用姓名或学号登录，初始密码为学号后 6 位；辅导员 / 班导师 / 助学导师初始密码为 `hhu@2026`；首次登录后可在左下角修改密码。
+- 数据管理员：部署时可配置 `CLASSTRACE_OWNER_ACCOUNT`（默认 `admin`）与 `CLASSTRACE_OWNER_PASSWORD`（或未入库的 `deploy_owner.json`），管理员账号登录后映射为班长身份，保留全部管理权限。
+- 部署与数据说明：公开仓库仅附带**脱敏示例种子**（`seed/`，虚拟姓名与占位附件），不含任何真实班级信息；实际运行的线上/本地实例可使用真实班级数据（数据库、上传资料、课表原件、活动照片均位于已 `.gitignore` 的 `data/` 目录），真实数据不会提交到 Git。当前线上实例已加载真实班级数据，仅对班委与老师开放。
 
 ## 功能概览
 
@@ -176,18 +177,36 @@ CT_BASE=http://127.0.0.1:8765 node tools/ui_readonly_check.mjs
 
 > 提示：冒烟测试会创建并清理测试数据，建议在独立数据目录或临时副本上执行，正式数据请先备份 `data/`。
 
+## 访问控制配置
+
+除环境变量外，可在部署目录放置**不入库**的 `deploy_access.json`（优先级低于环境变量）：
+
+```json
+{
+  "public_readonly": false,
+  "access_code": "访问口令（请使用足够长的随机字符串）",
+  "login_scope": "committee"
+}
+```
+
+- `public_readonly`：`true` 为公开只读（访客可看、仅数据管理员可写）；`false` 为受保护的完整模式（需登录）。
+- `access_code`：访问口令门禁。启用后所有数据接口均要求 `ct_gate` Cookie，未通过验证时 `/api/login-info` 不返回任何班级或成员信息；分享链接可带 `?gate=访问口令` 自动通过验证并从地址栏移除口令参数。
+- `login_scope`：`committee` 仅允许在岗班委与督导（老师 / 助学导师）登录；`all` 允许全部成员登录。推荐 `committee`。
+- 对应环境变量：`CLASSTRACE_ACCESS_CODE`、`CLASSTRACE_LOGIN_SCOPE`、`CLASSTRACE_PUBLIC_READONLY`、`CLASSTRACE_OWNER_ACCOUNT`、`CLASSTRACE_OWNER_PASSWORD`。
+
 ## 安全与数据说明
 
-- `.gitignore` 已排除 `data/`、SQLite 文件、上传文件、截图、日志、`__pycache__`、备份文件、虚拟环境以及 `.env` 等敏感/临时内容。
+- `.gitignore` 已排除 `data/`、SQLite 文件、上传文件、截图、日志、`__pycache__`、备份文件、虚拟环境以及 `.env`、`deploy_owner.json`、`deploy_access.json` 等敏感/临时内容。
 - 仓库中的 `seed/` 为脱敏示例数据：成员姓名、学号、督导称呼均为虚拟值，活动策划书附件为占位 Word/PDF 文件，活动照片为程序生成的渐变占位图，不包含真实人物照片与真实策划书内容。
 - 页面保存的对接平台令牌只存于后端数据库，接口不回显；生产环境请通过 `CLASSTRACE_GATEWAY_TOKEN` 覆盖默认演示令牌。
 - 本仓库为公开分享版本，默认以 **公开只读模式** 运行：任何获得链接的访客无需登录即可查看全部公开数据，但服务端会拒绝一切写操作，且隐藏成员/督导登录入口与初始密码提示，避免他人修改或覆盖数据。
 - 数据管理员账号仅通过环境变量 `CLASSTRACE_OWNER_ACCOUNT`（默认 `admin`）与 `CLASSTRACE_OWNER_PASSWORD` 配置，未配置密码时管理员登录返回 `503 OWNER_NOT_CONFIGURED`；请勿把真实密码写入仓库文件或提交到 Git。
 - 如需恢复完整的多成员登录模式（学生用学号后 6 位、督导用初始密码登录），启动时设置 `CLASSTRACE_PUBLIC_READONLY=0`，并将该实例置于可信的内网/本地环境，不要直接公开到互联网。
 
-## 公开访问地址
+## 线上访问地址
 
 **<https://classtrace.app.workbuddy.host/?sharecode=SKHLSYMXKU>**
 
-- 访问者：打开链接即可直接浏览，无需注册、登录或安装任何环境；首页顶部会显示「访客只读」提示条。
-- 数据管理员：点击右上角或侧栏的「管理员登录」，输入管理员账号与部署环境中配置的 `CLASSTRACE_OWNER_PASSWORD` 后即可发布通知、上传资料、维护活动与配置，退出后站点恢复只读状态。
+- 班委与老师：打开链接 → 输入班长分享的访问口令 → 使用本人姓名 / 学号及初始密码登录；登录后按岗位职责使用对应功能。
+- 数据管理员：使用 `CLASSTRACE_OWNER_ACCOUNT` / `CLASSTRACE_OWNER_PASSWORD`（或 `deploy_owner.json`）配置的账号在登录页登录，获得班长全部权限。
+- 访问口令与管理员密码不写入仓库，请由班长单独告知班委与老师，并定期更换；如发现泄露可修改 `deploy_access.json` 中的 `access_code` 后重新发布。

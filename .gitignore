@@ -38,3 +38,5 @@ node_modules/
 
 # ---- 部署环境的数据管理员凭据（禁止入库） ----
 deploy_owner.json
+
+deploy_access.json
