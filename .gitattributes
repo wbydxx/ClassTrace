@@ -1,0 +1,11 @@
+# 统一使用 LF 行尾（跨平台部署不产生无意义的换行差异）
+* text=auto eol=lf
+
+# 二进制文件保持原样，不做换行转换
+*.pdf binary
+*.docx binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.xls binary
+*.webp binary

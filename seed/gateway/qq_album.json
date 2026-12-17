@@ -1,0 +1,76 @@
+{
+ "generated_at": "2026-12-18T01:58:18",
+ "source": "QQ 群相册 · 26级软工2班通知群（演示数据）",
+ "items": [
+  {
+   "qq_photo_id": "qq-20261123-001",
+   "album_name": "长征精神接力行",
+   "file_name": "IMG_20261123_1610.jpg",
+   "caption": "「长征精神接力行·同心再出发」东操场集合，团支书举牌讲解本周接力棒次与路线",
+   "uploader_nick": "陆知遥",
+   "taken_at": "2026-11-23T16:10:00",
+   "category": "主题团日",
+   "image_url": "/api/qq-album/images/qq_001.jpg"
+  },
+  {
+   "qq_photo_id": "qq-20261123-002",
+   "album_name": "长征精神接力行",
+   "file_name": "IMG_20261123_1635.jpg",
+   "caption": "东操场接力跑：第 1 棒同学沿跑道完成长征节点接力",
+   "uploader_nick": "云舒然",
+   "taken_at": "2026-11-23T16:35:00",
+   "category": "主题团日",
+   "image_url": "/api/qq-album/images/qq_002.jpg"
+  },
+  {
+   "qq_photo_id": "qq-20261123-003",
+   "album_name": "长征精神接力行",
+   "file_name": "IMG_20261123_1605.jpg",
+   "caption": "「长征精神接力行」现场分组动员，看台前讲解接力规则",
+   "uploader_nick": "陆知遥",
+   "taken_at": "2026-11-23T16:05:00",
+   "category": "主题团日",
+   "image_url": "/api/qq-album/images/qq_003.jpg"
+  },
+  {
+   "qq_photo_id": "qq-20261120-004",
+   "album_name": "智略争锋·同心共进",
+   "file_name": "IMG_20261120_1928.jpg",
+   "caption": "「智略争锋·同心共进」团队策略对抗赛赛后合影（致高楼教室）",
+   "uploader_nick": "云舒然",
+   "taken_at": "2026-11-20T19:28:00",
+   "category": "文体赛事",
+   "image_url": "/api/qq-album/images/qq_004.jpg"
+  },
+  {
+   "qq_photo_id": "qq-20261112-005",
+   "album_name": "两院联合主题学习",
+   "file_name": "IMG_20261112_1855.jpg",
+   "caption": "计算机与软件学院、水文水资源学院联合主题学习「码绘山河志·水润赤子心」现场",
+   "uploader_nick": "潘子衿",
+   "taken_at": "2026-11-12T18:55:00",
+   "category": "主题团日",
+   "image_url": "/api/qq-album/images/qq_005.jpg"
+  },
+  {
+   "qq_photo_id": "qq-20261028-006",
+   "album_name": "光影铸魂·长征电影",
+   "file_name": "IMG_20261028_1930.jpg",
+   "caption": "「光影铸魂·铭记长征精神」长征电影联合观影现场（博学楼 B402，19:30）",
+   "uploader_nick": "潘子衿",
+   "taken_at": "2026-10-28T19:30:00",
+   "category": "主题团日",
+   "image_url": "/api/qq-album/images/qq_006.jpg"
+  },
+  {
+   "qq_photo_id": "qq-20261025-007",
+   "album_name": "班级集体生日会",
+   "file_name": "IMG_20261025_1025.jpg",
+   "caption": "26 级软工 2 班第一学期集体生日会，同学们与蛋糕合影",
+   "uploader_nick": "水灵溪",
+   "taken_at": "2026-10-25T10:25:00",
+   "category": "班级团建",
+   "image_url": "/api/qq-album/images/qq_007.jpg"
+  }
+ ]
+}

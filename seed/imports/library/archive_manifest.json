@@ -1,0 +1,1218 @@
+{
+ "title": "26级软件工程2班 活动策划书归档清单",
+ "generated_at": "2026-12-18T01:55:17",
+ "note": "公开演示环境示例数据：与本地完整归档保持相同的活动条数、类别分布与附件挂接关系；附件内容为脱敏占位文件。",
+ "type_counts": {
+  "联合活动": 5,
+  "参观实践": 3,
+  "主题团日": 6,
+  "文体赛事": 4,
+  "学科竞赛与学业互助": 9,
+  "班级团建": 2,
+  "志愿服务": 2,
+  "心理健康活动": 3,
+  "主题班会": 2,
+  "其他": 1
+ },
+ "items": [
+  {
+   "title": "「三行寄远·与君作别」小雪时节三行情书征集活动",
+   "type": "联合活动",
+   "status": "archived",
+   "start_at": "2026-11-15",
+   "end_at": "2026-11-22T17:30:00",
+   "location": "线上投稿；集中收集教室以班级群通知为准",
+   "summary": "小雪时节三行情书征集：11 月 15 日至 21 日线上征集，11 月 22 日 15:30—17:30 集中收集作品，软件工程 1 班、2 班两班联合开展。",
+   "note": "两班联合开展；作品征集与集中收集由两班宣传委员共同组织。",
+   "doc_category": "活动材料",
+   "owner_code": "organizer",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-11-15T09:00:00",
+   "archived_at": "2026-11-22T23:00:00",
+   "files": [
+    {
+     "stored": "files/d01_1.docx",
+     "name": "26级软件工程2班“三行寄远·与君作别”小雪时节三行情书征集活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「书香启航·阅见未来」图书馆参观文化体验活动",
+   "type": "参观实践",
+   "status": "archived",
+   "start_at": "2026-10-12T15:50:00",
+   "end_at": "2026-10-12T17:50:00",
+   "location": "河海大学江宁校区图书馆（正门集合）",
+   "summary": "参观图书馆综合阅览室、电子阅览区、特藏文献区、自习区与多媒体培训室，含分区参观、检索实操培训与交流总结各环节。",
+   "note": "资料库存有内容相同的两版策划书（26级 / 26软工），归档时去重保留一份。",
+   "doc_category": "活动材料",
+   "owner_code": "organizer",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-10-12T09:00:00",
+   "archived_at": "2026-10-12T23:00:00",
+   "files": [
+    {
+     "stored": "files/d02_1.docx",
+     "name": "26级软件工程2班“书香启航·阅见未来”图书馆参观文化体验活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「从半部电台到万千代码」长征宣传视频拍摄活动",
+   "type": "主题团日",
+   "status": "archived",
+   "start_at": "2026-10-28",
+   "end_at": "2026-11-06T18:00:00",
+   "location": "校内（教室、机房与实验室、图书馆传习堂）",
+   "summary": "以既有素材为主、最小补拍的长征精神宣传视频拍摄，10 月 28 日至 11 月 6 日推进，11 月 6 日前完成成片交稿。",
+   "note": "雨花台相关画面使用 11 月 1 日主题团日实拍素材，不另行组织外出拍摄。",
+   "doc_category": "团务材料",
+   "owner_code": "secretary",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-10-28T09:00:00",
+   "archived_at": "2026-11-06T23:00:00",
+   "files": [
+    {
+     "stored": "files/d03_1.docx",
+     "name": "26级软件工程2班“从半部电台到万千代码”长征宣传视频拍摄活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「体测互助·同练共进」体质健康测试经验分享活动",
+   "type": "文体赛事",
+   "status": "archived",
+   "start_at": "2026-11-14",
+   "end_at": null,
+   "location": "以班级群通知为准（学校开放运动场地）",
+   "summary": "体质健康测试经验分享与动作示范体验，安排在 11 月 14 日下午，遇雨天改为室内交流。",
+   "note": "具体起止时间以班级群通知为准。",
+   "doc_category": "体育素材",
+   "owner_code": "sports",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-11-14T09:00:00",
+   "archived_at": "2026-11-14T23:00:00",
+   "files": [
+    {
+     "stored": "files/d04_1.docx",
+     "name": "26级软件工程2班“体测互助·同练共进”体质健康测试经验分享活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「初心如炬·青春向党」团支部推优大会",
+   "type": "主题团日",
+   "status": "archived",
+   "start_at": "2026-10-28T16:00:00",
+   "end_at": "2026-10-28T18:00:00",
+   "location": "河海大学江宁校区致高楼 A508",
+   "summary": "团支部推优大会：16 名候选人按学号顺序自我评述，27 名团员无记名投票差额推优，产生 4 名推优对象并按程序公示、报备。",
+   "note": "会议纪要（M-2026-0002）与推优结果公示（P-2026-0001）已在系统中归档。",
+   "doc_category": "团务材料",
+   "owner_code": "secretary",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-10-28T09:00:00",
+   "archived_at": "2026-10-28T23:00:00",
+   "files": [
+    {
+     "stored": "files/d05_1.docx",
+     "name": "26级软件工程2班“初心如炬·青春向党”团支部推优大会策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「同题共学·互助备考」《习近平新时代中国特色社会主义思想概论》期中复习互助交流活动",
+   "type": "学科竞赛与学业互助",
+   "status": "archived",
+   "start_at": "2026-11-14",
+   "end_at": null,
+   "location": "以班级群通知为准（借用教室需提前申请）",
+   "summary": "思政期中复习互助交流：梳理课程重点、共享复习方法、分组答疑，安排在 11 月 14 日下午。",
+   "note": "具体起止时间与教室以班级群通知为准。",
+   "doc_category": "学业资料",
+   "owner_code": "academic",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-11-14T09:00:00",
+   "archived_at": "2026-11-14T23:00:00",
+   "files": [
+    {
+     "stored": "files/d06_1.docx",
+     "name": "26级软件工程2班“同题共学·互助备考”《习近平新时代中国特色社会主义思想概论》期中复习互助交流活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「同题共研·互助共进」军事理论课实践作业交流指导活动",
+   "type": "学科竞赛与学业互助",
+   "status": "archived",
+   "start_at": "2026-11-08T14:00:00",
+   "end_at": "2026-11-08T16:00:00",
+   "location": "以班级群通知为准",
+   "summary": "军事理论课实践作业交流指导：围绕选题、资料检索与作业规范进行互助研讨与答疑。",
+   "note": "",
+   "doc_category": "学业资料",
+   "owner_code": "academic",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-11-08T09:00:00",
+   "archived_at": "2026-11-08T23:00:00",
+   "files": [
+    {
+     "stored": "files/d07_1.docx",
+     "name": "26级软件工程2班“同题共研·互助共进”军事理论课实践作业交流指导活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「暖冬话成长·凝心再出发」立冬茶话会",
+   "type": "班级团建",
+   "status": "archived",
+   "start_at": "2026-11-07T15:00:00",
+   "end_at": "2026-11-07T17:00:00",
+   "location": "以班级群通知为准",
+   "summary": "立冬茶话会：师生围坐交流入学以来学习生活感受，共话成长、凝聚班级氛围。",
+   "note": "",
+   "doc_category": "文艺素材",
+   "owner_code": "arts",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-11-07T09:00:00",
+   "archived_at": "2026-11-07T23:00:00",
+   "files": [
+    {
+     "stored": "files/d08_1.docx",
+     "name": "26级软件工程2班“暖冬话成长·凝心再出发”立冬茶话会策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「立冬寄书·春约可期」写给来年开春的自己的信活动",
+   "type": "班级团建",
+   "status": "archived",
+   "start_at": "2026-11-07",
+   "end_at": null,
+   "location": "以班级群通知为准",
+   "summary": "立冬当天写一封给来年开春自己的信，封存至春季学期开启，记录当下期待与目标。",
+   "note": "具体时间地点以班级群通知为准。",
+   "doc_category": "文艺素材",
+   "owner_code": "arts",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-11-07T09:00:00",
+   "archived_at": "2026-11-07T23:00:00",
+   "files": [
+    {
+     "stored": "files/d09_1.docx",
+     "name": "26级软件工程2班“立冬寄书·春约可期”写给来年开春的自己的信活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「笃学全会精神·锤炼党性修养」主题学习活动",
+   "type": "主题团日",
+   "status": "archived",
+   "start_at": "2026-11-05T10:00:00",
+   "end_at": "2026-11-05T11:30:00",
+   "location": "江宁校区图书馆 2 楼传习堂",
+   "summary": "党的二十届五中全会精神专题学习：集中领学、分组研讨与心得交流，引导团员深化理论认识。",
+   "note": "",
+   "doc_category": "团务材料",
+   "owner_code": "secretary",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-11-05T09:00:00",
+   "archived_at": "2026-11-05T23:00:00",
+   "files": [
+    {
+     "stored": "files/d10_1.docx",
+     "name": "26级软件工程2班“笃学全会精神·锤炼党性修养”主题学习活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「缅怀雨花英烈·笃学全会精神」雨花台主题团日活动",
+   "type": "主题团日",
+   "status": "archived",
+   "start_at": "2026-11-01T13:30:00",
+   "end_at": "2026-11-01T16:00:00",
+   "location": "南京市雨花台烈士陵园（北门集合）",
+   "summary": "赴雨花台烈士陵园瞻仰烈士纪念馆、敬献花篮并开展现场主题团课，缅怀英烈、学习全会精神。",
+   "note": "经学院辅导员审批同意后实施，由学院指派带队老师；园区免费开放。",
+   "doc_category": "团务材料",
+   "owner_code": "secretary",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-11-01T09:00:00",
+   "archived_at": "2026-11-01T23:00:00",
+   "files": [
+    {
+     "stored": "files/d11_1.docx",
+     "name": "26级软件工程2班“缅怀雨花英烈·笃学全会精神”雨花台主题团日活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「重读红色经典·走好新时代青年的长征路」主题读书分享会",
+   "type": "主题团日",
+   "status": "archived",
+   "start_at": "2026-11-02T14:00:00",
+   "end_at": "2026-11-02T16:00:00",
+   "location": "江宁校区图书馆 2 楼传习堂",
+   "summary": "参观长征主题展览、共读红色经典并开展读书分享，图书馆读者协会主办、班级团支部联合主办。",
+   "note": "",
+   "doc_category": "团务材料",
+   "owner_code": "secretary",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-11-02T09:00:00",
+   "archived_at": "2026-11-02T23:00:00",
+   "files": [
+    {
+     "stored": "files/d12_1.docx",
+     "name": "26级软件工程2班重读红色经典主题读书分享会策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「争锋护航·志愿同行」团队策略对抗赛志愿服务活动",
+   "type": "志愿服务",
+   "status": "archived",
+   "start_at": "2026-11-16",
+   "end_at": "2026-11-23",
+   "location": "江宁校区致高楼（具体教室以班级群通知为准）",
+   "summary": "团队策略对抗赛赛事志愿服务：11 月 16 日至 19 日赛前筹备，11 月 20 日 17:30—21:00 赛场服务，11 月 21 日至 23 日赛后收尾。",
+   "note": "",
+   "doc_category": "活动材料",
+   "owner_code": "organizer",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-11-16T09:00:00",
+   "archived_at": "2026-11-23T23:00:00",
+   "files": [
+    {
+     "stored": "files/d13_1.docx",
+     "name": "26软工2班“争锋护航·志愿同行”团队策略对抗赛志愿服务活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「以笔助威·以文聚力」第六十二届校运动会宣传稿征集活动",
+   "type": "文体赛事",
+   "status": "archived",
+   "start_at": "2026-10-20",
+   "end_at": "2026-10-24T17:30:00",
+   "location": "线上提交（东操场看台采写）",
+   "summary": "面向全班征集校运动会宣传稿件：10 月 20 日至 24 日征集，10 月 25 日至 30 日评议与刊发。",
+   "note": "",
+   "doc_category": "体育素材",
+   "owner_code": "sports",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-10-20T09:00:00",
+   "archived_at": "2026-10-24T23:00:00",
+   "files": [
+    {
+     "stored": "files/d14_1.docx",
+     "name": "26软工2班“以笔助威·以文聚力”第六十二届校运动会宣传稿征集活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「寻根西康路·溯源河海魂」参观学校本部活动",
+   "type": "参观实践",
+   "status": "archived",
+   "start_at": "2026-09-13T08:30:00",
+   "end_at": "2026-09-13T12:00:00",
+   "location": "河海大学西康路校区（江宁校区宿舍楼下集合乘车）",
+   "summary": "9 月 13 日组织全班赴西康路校区参观校史馆、张闻天纪念馆与校内历史建筑，了解学校办学历史与河海精神。",
+   "note": "",
+   "doc_category": "活动材料",
+   "owner_code": "organizer",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-09-13T09:00:00",
+   "archived_at": "2026-09-13T23:00:00",
+   "files": [
+    {
+     "stored": "files/d15_1.docx",
+     "name": "26软工2班“寻根西康路·溯源河海魂”参观学校本部活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「心向阳光·从心启航」参观学校心理中心活动",
+   "type": "心理健康活动",
+   "status": "archived",
+   "start_at": "2026-09-13T16:15:00",
+   "end_at": "2026-09-13T17:15:00",
+   "location": "河海大学学生处心理健康教育与研究中心（江宁校区思源楼一楼）",
+   "summary": "9 月 13 日组织全班参观学校心理健康教育与研究中心，了解心理咨询预约流程与心理健康服务资源。",
+   "note": "",
+   "doc_category": "心理材料",
+   "owner_code": "psych",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-09-13T09:00:00",
+   "archived_at": "2026-09-13T23:00:00",
+   "files": [
+    {
+     "stored": "files/d16_1.docx",
+     "name": "26软工2班“心向阳光·从心启航”参观学校心理中心活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「智略争锋·同心共进」团队策略对抗赛",
+   "type": "联合活动",
+   "status": "archived",
+   "start_at": "2026-11-20T18:30:00",
+   "end_at": "2026-11-20T20:30:00",
+   "location": "江宁校区致高楼（具体教室以班级群通知为准）",
+   "summary": "软件工程 1 班、2 班联合开展班级团队策略对抗赛，分对战区与观赛区，通过团队协作完成多轮策略对抗。",
+   "note": "与「争锋护航·志愿同行」志愿服务活动为同一赛事的参赛方与志愿服务方。",
+   "doc_category": "活动材料",
+   "owner_code": "organizer",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-11-20T09:00:00",
+   "archived_at": "2026-11-20T23:00:00",
+   "files": [
+    {
+     "stored": "files/d17_1.docx",
+     "name": "26软工2班“智略争锋·同心共进”团队策略对抗赛活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「望闻问切话成长·凝心聚力启新程」小雪节气综合主题班会",
+   "type": "主题班会",
+   "status": "archived",
+   "start_at": "2026-11-22T09:00:00",
+   "end_at": "2026-11-22T12:00:00",
+   "location": "河海大学江宁校区致高楼 A111",
+   "summary": "小雪节气综合主题班会：围绕学风建设、安全纪律、心理健康与班级发展开展交流讨论，明确下一阶段班级安排。",
+   "note": "",
+   "doc_category": "活动材料",
+   "owner_code": "organizer",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-11-22T09:00:00",
+   "archived_at": "2026-11-22T23:00:00",
+   "files": [
+    {
+     "stored": "files/d18_1.docx",
+     "name": "26软工2班“望闻问切话成长·凝心聚力启新程”小雪节气综合主题班会策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「洁美楼道·共护家园」学生公寓公共区域清洁志愿服务活动",
+   "type": "志愿服务",
+   "status": "archived",
+   "start_at": "2026-12-11T15:40:00",
+   "end_at": "2026-12-11T16:40:00",
+   "location": "江宁校区学生公寓本班同学所在楼栋公共区域（楼道、楼梯间、公共洗漱间等）",
+   "summary": "12 月 11 日组织全班 27 人按楼层划分为 5 个责任区，清扫公寓公共区域与垃圾分类投放点周边。",
+   "note": "在 PU 口袋校园平台发布并组织签到，按要求登记第二课堂学时。",
+   "doc_category": "活动材料",
+   "owner_code": "organizer",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-12-11T09:00:00",
+   "archived_at": "2026-12-11T23:00:00",
+   "files": [
+    {
+     "stored": "files/d19_1.docx",
+     "name": "26软工2班“洁美楼道·共护家园”学生公寓公共区域清洁志愿服务活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「码上攻坚·C语共研」C语言知识与实践交流分享活动",
+   "type": "学科竞赛与学业互助",
+   "status": "archived",
+   "start_at": "2026-11-22",
+   "end_at": null,
+   "location": "以班级群通知为准（上机实践优先选择机房）",
+   "summary": "C 语言知识与实践交流分享：结合课程难点与编程实践开展经验分享与上机互助，时长约 150 分钟。",
+   "note": "具体开始时间与地点以班级群通知为准。",
+   "doc_category": "学业资料",
+   "owner_code": "academic",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-11-22T09:00:00",
+   "archived_at": "2026-11-22T23:00:00",
+   "files": [
+    {
+     "stored": "files/d20_1.docx",
+     "name": "26软工2班“码上攻坚·C语共研”C语言知识与实践交流分享活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「语你同行·四级共进」英语四级备考互助分享活动",
+   "type": "学科竞赛与学业互助",
+   "status": "archived",
+   "start_at": "2026-11-22",
+   "end_at": null,
+   "location": "以班级群通知为准",
+   "summary": "英语四级备考互助分享：梳理听力、阅读、写作与翻译备考方法，交流复习计划与资料。",
+   "note": "具体开始时间与地点以班级群通知为准。",
+   "doc_category": "学业资料",
+   "owner_code": "academic",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-11-22T09:00:00",
+   "archived_at": "2026-11-22T23:00:00",
+   "files": [
+    {
+     "stored": "files/d21_1.docx",
+     "name": "26软工2班“语你同行·四级共进”英语四级备考互助分享活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「赛场同心·为梦助威」第六十二届校运动会观赛活动",
+   "type": "文体赛事",
+   "status": "archived",
+   "start_at": "2026-10-23T08:00:00",
+   "end_at": "2026-10-24T17:00:00",
+   "location": "河海大学江宁校区东操场（田径场）看台",
+   "summary": "10 月 23 日至 24 日组织同学到东操场看台观摩校运动会，为本院参赛同学加油助威并做好赛程信息通报。",
+   "note": "",
+   "doc_category": "体育素材",
+   "owner_code": "sports",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-10-23T09:00:00",
+   "archived_at": "2026-10-24T23:00:00",
+   "files": [
+    {
+     "stored": "files/d22_1.docx",
+     "name": "26软工2班“赛场同心·为梦助威”第六十二届校运动会观赛活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「走进数睿·看见未来」企业参观实践活动",
+   "type": "参观实践",
+   "status": "archived",
+   "start_at": "2026-09-14T14:30:00",
+   "end_at": "2026-09-14T17:00:00",
+   "location": "数睿大数据公司（江宁校区南门集合乘车）",
+   "summary": "9 月 14 日组织全班赴数睿大数据公司参观交流，了解企业业务、技术方向与软件工程岗位要求。",
+   "note": "资料库存有同一活动的策划书 docx 与 PDF 两份附件。",
+   "doc_category": "活动材料",
+   "owner_code": "organizer",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-09-14T09:00:00",
+   "archived_at": "2026-09-14T23:00:00",
+   "files": [
+    {
+     "stored": "files/d23_1.docx",
+     "name": "26软工2班“走进数睿·看见未来”企业参观实践活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    },
+    {
+     "stored": "files/d23_2.pdf",
+     "name": "26软工2班“走进数睿·看见未来”企业参观实践活动策划书.pdf",
+     "mime": "application/pdf"
+    }
+   ]
+  },
+  {
+   "title": "「跨支部携手同行·共赴青春成长之约」三校联合支部共建主题团日活动",
+   "type": "联合活动",
+   "status": "archived",
+   "start_at": "2026-11-20T16:00:00",
+   "end_at": "2026-11-20T17:30:00",
+   "location": "线上（腾讯会议）；本班在江宁校区致高楼设集中收看教室",
+   "summary": "三校四支部联合开展主题团日共建活动，通过线上会议共上一堂团课、交流支部建设经验。",
+   "note": "",
+   "doc_category": "活动材料",
+   "owner_code": "organizer",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-11-20T09:00:00",
+   "archived_at": "2026-11-20T23:00:00",
+   "files": [
+    {
+     "stored": "files/d24_1.docx",
+     "name": "26软工2班“跨支部携手同行·共赴青春成长之约”三校联合支部共建主题团日活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「长征精神接力行·同心再出发」主题团日活动",
+   "type": "主题团日",
+   "status": "archived",
+   "start_at": "2026-11-23",
+   "end_at": null,
+   "location": "江宁校区东操场及校内可用运动场地",
+   "summary": "自 2026 年 11 月下旬起长期开展，以每周一棒、每棒 30—60 分钟的形式接力完成长征重要节点对应的运动任务，按学校流程在 PU 口袋校园报备。",
+   "note": "学期为一轮，未走完的棒次顺延至下一学期。",
+   "doc_category": "团务材料",
+   "owner_code": "secretary",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-11-23T09:00:00",
+   "archived_at": "2026-11-23T23:00:00",
+   "files": [
+    {
+     "stored": "files/d25_1.docx",
+     "name": "26软工2班“长征精神接力行·同心再出发”主题团日活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「同心搬书·护航开学」教材搬运与分发活动",
+   "type": "其他",
+   "status": "archived",
+   "start_at": "2026-09-14T10:00:00",
+   "end_at": "2026-09-14T12:00:00",
+   "location": "河海大学江宁校区教材中心门前集合，分发至班级所在宿舍楼下",
+   "summary": "9 月 14 日组织同学搬运与分发新学期教材，清点数量、按人核对、统一发至宿舍楼下。",
+   "note": "资料库存有同一活动的策划书 docx 与 PDF 两份附件。",
+   "doc_category": "其他",
+   "owner_code": "president",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-09-14T09:00:00",
+   "archived_at": "2026-09-14T23:00:00",
+   "files": [
+    {
+     "stored": "files/d26_1.docx",
+     "name": "26软工2班教材搬运与分发活动 策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    },
+    {
+     "stored": "files/d26_2.pdf",
+     "name": "26软工2班教材搬运与分发活动 策划书.pdf",
+     "mime": "application/pdf"
+    }
+   ]
+  },
+  {
+   "title": "第一次全体班会（暨班委选举与校规校纪专题学习）",
+   "type": "主题班会",
+   "status": "archived",
+   "start_at": "2026-10-13T09:30:00",
+   "end_at": "2026-10-13T11:30:00",
+   "location": "河海大学江宁校区致高楼 A212",
+   "summary": "10 月 13 日召开第一次全体班会，进行班委选举、班规讨论与校规校纪专题学习，明确班级管理要求。",
+   "note": "资料库存有同一活动的策划书 docx 与 PDF 两份附件。",
+   "doc_category": "活动材料",
+   "owner_code": "organizer",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-10-13T09:00:00",
+   "archived_at": "2026-10-13T23:00:00",
+   "files": [
+    {
+     "stored": "files/d27_1.docx",
+     "name": "26软工2班第一次全体班会 策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    },
+    {
+     "stored": "files/d27_2.pdf",
+     "name": "26软工2班第一次全体班会 策划书.pdf",
+     "mime": "application/pdf"
+    }
+   ]
+  },
+  {
+   "title": "「光影铸魂·铭记长征精神」长征电影联合观影活动",
+   "type": "联合活动",
+   "status": "archived",
+   "start_at": "2026-10-28T19:40:00",
+   "end_at": "2026-10-28T22:00:00",
+   "location": "江宁校区博学楼 B402",
+   "summary": "紧接 10 月 28 日思政大课，两班同学在博学楼 B402 联合观看长征题材影片，并交流观影感受。",
+   "note": "",
+   "doc_category": "活动材料",
+   "owner_code": "organizer",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-10-28T09:00:00",
+   "archived_at": "2026-10-28T23:00:00",
+   "files": [
+    {
+     "stored": "files/d28_1.docx",
+     "name": "“光影铸魂·铭记长征精神”长征电影联合观影活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "同上一堂纪念中国工农红军长征胜利90周年「思政大课」联学活动",
+   "type": "联合活动",
+   "status": "archived",
+   "start_at": "2026-10-28T18:30:00",
+   "end_at": "2026-10-28T19:30:00",
+   "location": "江宁校区博学楼 B402",
+   "summary": "计算机与软件学院、水文水资源学院两班联合组织观看纪念中国工农红军长征胜利 90 周年「思政大课」并开展联学交流。",
+   "note": "",
+   "doc_category": "活动材料",
+   "owner_code": "organizer",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": true,
+    "signup_done": true,
+    "checkin_done": true,
+    "pu_declared": true,
+    "photos_ready": true,
+    "summary": true,
+    "news": true
+   },
+   "created_at": "2026-10-28T09:00:00",
+   "archived_at": "2026-10-28T23:00:00",
+   "files": [
+    {
+     "stored": "files/d29_1.docx",
+     "name": "同上一堂纪念中国工农红军长征胜利90周年“思政大课”联学活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「声临其境·“易”同共走长征路」红色经典配音征集活动",
+   "type": "文体赛事",
+   "status": "ongoing",
+   "start_at": "2026-12-11",
+   "end_at": "2026-12-21",
+   "location": "线上征集（计算机与软件学院 2026 级）",
+   "summary": "面向学院 2026 级同学的红色经典影视配音作品征集：12 月 11 日至 18 日征集，12 月 18 日至 20 日评审，12 月 21 日公示，由各班文委收集作品。",
+   "note": "资料库仅存 PDF 版策划书；征集进行中。",
+   "doc_category": "体育素材",
+   "owner_code": "sports",
+   "milestones": {
+    "plan": true,
+    "reported": true,
+    "notice": false,
+    "signup_done": false,
+    "checkin_done": false,
+    "pu_declared": false,
+    "photos_ready": false,
+    "summary": false,
+    "news": false
+   },
+   "created_at": "2026-12-11T09:00:00",
+   "archived_at": null,
+   "files": [
+    {
+     "stored": "files/d30_1.pdf",
+     "name": "声临其境・”易“同共走长征路.pdf",
+     "mime": "application/pdf"
+    }
+   ]
+  },
+  {
+   "title": "「同研共讲·互助提质」思政课结课小组汇报交流互助活动",
+   "type": "学科竞赛与学业互助",
+   "status": "draft",
+   "start_at": "2026-12-12T15:00:00",
+   "end_at": "2026-12-12T16:40:00",
+   "location": "江宁校区公共教学楼教室（具体教室由班委提前借用登记后另行通知）",
+   "summary": "思政课结课小组汇报交流互助：以课程原有小组为单位，开展进度快闪、片段试讲、互助会诊与模拟提问，不比赛、不排名。",
+   "note": "预备版策划书，活动方案待定稿。",
+   "doc_category": "学业资料",
+   "owner_code": "academic",
+   "milestones": {
+    "plan": true,
+    "reported": false,
+    "notice": false,
+    "signup_done": false,
+    "checkin_done": false,
+    "pu_declared": false,
+    "photos_ready": false,
+    "summary": false,
+    "news": false
+   },
+   "created_at": "2026-12-12T09:00:00",
+   "archived_at": null,
+   "files": [
+    {
+     "stored": "files/d31_1.docx",
+     "name": "26软工2班“同研共讲·互助提质”思政课结课小组汇报交流互助活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「析错明理·共补一漏」高数期中考后讲解与考情分析活动",
+   "type": "学科竞赛与学业互助",
+   "status": "draft",
+   "start_at": "2026-12-12",
+   "end_at": null,
+   "location": "江宁校区公共教室（具体教室由学院统一安排后另行通知）",
+   "summary": "高数期中考后错因分析与复习指导：班级层面失分统计、五类典型错题讲解、同类题当堂练习与个人错因表。",
+   "note": "预备版策划书，活动方案待定稿；时间原定 12 月 12 日下午，遇冲突顺延至 12 月 13 日下午。",
+   "doc_category": "学业资料",
+   "owner_code": "academic",
+   "milestones": {
+    "plan": true,
+    "reported": false,
+    "notice": false,
+    "signup_done": false,
+    "checkin_done": false,
+    "pu_declared": false,
+    "photos_ready": false,
+    "summary": false,
+    "news": false
+   },
+   "created_at": "2026-12-12T09:00:00",
+   "archived_at": null,
+   "files": [
+    {
+     "stored": "files/d32_1.docx",
+     "name": "26软工2班“析错明理·共补一漏”高数期中考后讲解与考情分析活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「理路同梳·共讲一课」思政结课汇报互助活动",
+   "type": "学科竞赛与学业互助",
+   "status": "draft",
+   "start_at": "2026-12-12",
+   "end_at": null,
+   "location": "江宁校区公共教室（具体教室由学院统一安排后另行通知）",
+   "summary": "思政结课汇报两轮试讲互助：围绕「问题—材料—判断」提纲结构进行试讲、互评、材料查证与修改重讲。",
+   "note": "预备版策划书，活动方案待定稿；时间原定 12 月 12 日下午，遇冲突顺延至 12 月 13 日下午。",
+   "doc_category": "学业资料",
+   "owner_code": "academic",
+   "milestones": {
+    "plan": true,
+    "reported": false,
+    "notice": false,
+    "signup_done": false,
+    "checkin_done": false,
+    "pu_declared": false,
+    "photos_ready": false,
+    "summary": false,
+    "news": false
+   },
+   "created_at": "2026-12-12T09:00:00",
+   "archived_at": null,
+   "files": [
+    {
+     "stored": "files/d33_1.docx",
+     "name": "26软工2班“理路同梳·共讲一课”思政结课汇报互助活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「码上同行·共解一题」程序设计实践课互助活动",
+   "type": "学科竞赛与学业互助",
+   "status": "draft",
+   "start_at": "2026-12-12",
+   "end_at": null,
+   "location": "江宁校区公共教室（具体教室由学院统一安排后另行通知）",
+   "summary": "程序设计实践课互助：围绕编程实践中的典型问题开展集中讲解、结伴调试与课后线上答疑。",
+   "note": "预备版策划书，活动方案待定稿；时间原定 12 月 12 日下午，遇冲突顺延至 12 月 13 日下午。",
+   "doc_category": "学业资料",
+   "owner_code": "academic",
+   "milestones": {
+    "plan": true,
+    "reported": false,
+    "notice": false,
+    "signup_done": false,
+    "checkin_done": false,
+    "pu_declared": false,
+    "photos_ready": false,
+    "summary": false,
+    "news": false
+   },
+   "created_at": "2026-12-12T09:00:00",
+   "archived_at": null,
+   "files": [
+    {
+     "stored": "files/d34_1.docx",
+     "name": "26软工2班“码上同行·共解一题”程序设计实践课互助活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「考后安心·再启新程」考后心理调适与期末备考活动",
+   "type": "心理健康活动",
+   "status": "draft",
+   "start_at": "2026-12-12",
+   "end_at": null,
+   "location": "江宁校区公共教室（具体教室由学院统一安排后另行通知）",
+   "summary": "考后心理调适与期末备考：从归因、计划、放松三个部分帮助同学调整考后状态、制定期末复习计划。",
+   "note": "预备版策划书，活动方案待定稿；时间原定 12 月 12 日下午，遇冲突顺延至 12 月 13 日下午。",
+   "doc_category": "心理材料",
+   "owner_code": "psych",
+   "milestones": {
+    "plan": true,
+    "reported": false,
+    "notice": false,
+    "signup_done": false,
+    "checkin_done": false,
+    "pu_declared": false,
+    "photos_ready": false,
+    "summary": false,
+    "news": false
+   },
+   "created_at": "2026-12-12T09:00:00",
+   "archived_at": null,
+   "files": [
+    {
+     "stored": "files/d35_1.docx",
+     "name": "26软工2班“考后安心·再启新程”考后心理调适与期末备考活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「轻装上阵·语你同行」英语期末互助活动",
+   "type": "学科竞赛与学业互助",
+   "status": "draft",
+   "start_at": "2026-12-13T15:00:00",
+   "end_at": "2026-12-13T16:30:00",
+   "location": "江宁校区公共教学楼教室（具体教室由班委提前借用登记后另行通知）",
+   "summary": "英语期末互助交流：围绕期末听说读写复习开展围坐交流与经验分享，不设笔试、测验与排名。",
+   "note": "预备版策划书，活动方案待定稿。",
+   "doc_category": "学业资料",
+   "owner_code": "academic",
+   "milestones": {
+    "plan": true,
+    "reported": false,
+    "notice": false,
+    "signup_done": false,
+    "checkin_done": false,
+    "pu_declared": false,
+    "photos_ready": false,
+    "summary": false,
+    "news": false
+   },
+   "created_at": "2026-12-13T09:00:00",
+   "archived_at": null,
+   "files": [
+    {
+     "stored": "files/d36_1.docx",
+     "name": "26软工2班“轻装上阵·语你同行”英语期末互助活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  },
+  {
+   "title": "「长征路上·心灯相照」心理台账主题沙龙活动",
+   "type": "心理健康活动",
+   "status": "draft",
+   "start_at": "2026-12-12",
+   "end_at": null,
+   "location": "江宁校区图书馆前广场集合，步行至校内公共教室（具体教室另行通知）",
+   "summary": "心理台账主题沙龙：分户外集合步行与室内沙龙两段，围绕心理健康观察与朋辈支持开展交流，不记录个人隐私。",
+   "note": "预备版策划书，活动方案待定稿；时间原定 12 月 12 日下午，遇雨雪或冲突顺延至 12 月 13 日下午。",
+   "doc_category": "心理材料",
+   "owner_code": "psych",
+   "milestones": {
+    "plan": true,
+    "reported": false,
+    "notice": false,
+    "signup_done": false,
+    "checkin_done": false,
+    "pu_declared": false,
+    "photos_ready": false,
+    "summary": false,
+    "news": false
+   },
+   "created_at": "2026-12-12T09:00:00",
+   "archived_at": null,
+   "files": [
+    {
+     "stored": "files/d37_1.docx",
+     "name": "26软工2班“长征路上·心灯相照”心理台账主题沙龙活动策划书.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   ]
+  }
+ ]
+}
